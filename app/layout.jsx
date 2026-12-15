@@ -46,7 +46,7 @@ const firaCode = Fira_Code({
 export const metadata = {
   metadataBase: new URL('https://www.kritikamandale.dev'),
   title: 'Kritika Mandale | Full Stack & AI Developer',
-  description: 'Kritika Mandale is a full stack and AI developer building projects like SkinAI and HireLens, based in Nagpur, India.',
+  description: 'Kritika Mandale is an AI/ML and Full-Stack Developer from Nagpur, India, building intelligent applications, computer vision systems, and AI-powered products like Skinest and SnapVerdict.',
   keywords: ['Web Developer', 'AI Developer', 'React', 'Frontend', 'Portfolio', 'Full Stack Developer', 'Kritika Mandale'],
   authors: [{ name: 'Kritika Mandale' }],
   alternates: {
@@ -68,7 +68,7 @@ export const metadata = {
   manifest: '/site.webmanifest',
   openGraph: {
     title: 'Kritika Mandale | Full Stack & AI Developer',
-    description: 'Kritika Mandale is a full stack and AI developer building projects like SkinAI and HireLens, based in Nagpur, India.',
+    description: 'Kritika Mandale is an AI/ML and Full-Stack Developer from Nagpur, India, building intelligent applications, computer vision systems, and AI-powered products like Skinest and SnapVerdict.',
     url: 'https://www.kritikamandale.dev',
     siteName: 'Kritika Mandale Portfolio',
     images: [{ url: '/kritika-mandale-og-image.webp?v=2', width: 1200, height: 630, alt: 'Kritika Mandale Portfolio' }],
@@ -91,7 +91,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Kritika Mandale | Full Stack & AI Developer',
-    description: 'Kritika Mandale is a full stack and AI developer building projects like SkinAI and HireLens, based in Nagpur, India.',
+    description: 'Kritika Mandale is an AI/ML and Full-Stack Developer from Nagpur, India, building intelligent applications, computer vision systems, and AI-powered products like Skinest and SnapVerdict.',
     images: ['/kritika-mandale-og-image.webp?v=2'],
   },
 }

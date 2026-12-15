@@ -1,13 +1,31 @@
+'use client';
 // src/sections/Experience/Experience.jsx
 // ============================================================
 // EXPERIENCE SECTION
-// Vertical timeline with claymorphic milestone cards.
+// Right-bulging semicircular orbital timeline on the left with
+// three simultaneously visible, scroll-synchronized experience
+// cards on the right (Top inactive, Middle active, Bottom inactive).
 // ── Edit: EXPERIENCE array below ────────────────────────────
 // ============================================================
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useMotionValueEvent, useScroll } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import SectionWrapper from '../../components/SectionWrapper/SectionWrapper';
-import RevealGroup from '../../components/RevealGroup/RevealGroup';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
+import OrbitalTrack, {
+  ACTIVE_S,
+  NODE_STEP,
+  ORBIT_VIEWBOX_H,
+  evalFallbackBezier,
+  getOrbitalDelta,
+} from './OrbitalTrack';
+import ExperienceCard from './ExperienceCard';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 // ── Edit your experience here ────────────────────────────────
 const EXPERIENCE = [
@@ -50,6 +68,158 @@ const EXPERIENCE = [
 ];
 
 const Experience = () => {
+  const runwayRef = useRef(null);
+  const prefersReduced = usePrefersReducedMotion();
+  const [progress, setProgress] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [pathData, setPathData] = useState({ length: 0, samples: [] });
+
+  const total = EXPERIENCE.length;
+
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (prefersReduced) return;
+    const clamped = Math.max(0, Math.min(1, latest));
+    setProgress(clamped);
+    const nextIdx = Math.min(
+      total - 1,
+      Math.max(0, Math.round(clamped * Math.max(1, total - 1)))
+    );
+    setActiveIndex(nextIdx);
+  });
+
+  // Ensure GSAP ScrollTrigger sections below Experience recalculate their offsets
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [prefersReduced]);
+
+  const handlePathMeasured = useCallback((measured) => {
+    setPathData(measured);
+  }, []);
+
+  const handleSelectNode = useCallback(
+    (idx) => {
+      if (prefersReduced || !runwayRef.current) {
+        const clampedProgress = total > 1 ? idx / (total - 1) : 0;
+        setProgress(clampedProgress);
+        setActiveIndex(idx);
+        return;
+      }
+
+      const rect = runwayRef.current.getBoundingClientRect();
+      const runwayTop = window.scrollY + rect.top;
+      const scrollable = Math.max(1, runwayRef.current.offsetHeight - window.innerHeight);
+      const ratio = total > 1 ? idx / (total - 1) : 0;
+      window.scrollTo({
+        top: runwayTop + ratio * scrollable,
+        behavior: 'smooth',
+      });
+    },
+    [prefersReduced, total]
+  );
+
+  const getPointAtFraction = (s) => {
+    const clamped = Math.max(0, Math.min(1, s));
+    const { samples } = pathData;
+    if (samples.length > 1) {
+      const maxIdx = samples.length - 1;
+      const exactIdx = clamped * maxIdx;
+      const lo = Math.floor(exactIdx);
+      const hi = Math.min(maxIdx, lo + 1);
+      const frac = exactIdx - lo;
+      return {
+        x: samples[lo].x + (samples[hi].x - samples[lo].x) * frac,
+        y: samples[lo].y + (samples[hi].y - samples[lo].y) * frac,
+      };
+    }
+    return evalFallbackBezier(clamped);
+  };
+
+  const effectiveProgress = prefersReduced
+    ? total > 1
+      ? activeIndex / (total - 1)
+      : 0
+    : progress;
+  const stageProgress = effectiveProgress * Math.max(1, total - 1);
+
+  // Compute synchronized orbital coordinates & opacity for every experience
+  const items = EXPERIENCE.map((exp, index) => {
+    const delta = getOrbitalDelta(index, stageProgress);
+    const absDelta = Math.abs(delta);
+    const s = ACTIVE_S + delta * NODE_STEP;
+    const point = getPointAtFraction(s);
+
+    let opacity = 0;
+    if (absDelta <= 1) {
+      opacity = 1;
+    } else if (absDelta < 1.38) {
+      opacity = 1 - (absDelta - 1) / 0.38;
+    }
+
+    return {
+      exp,
+      index,
+      delta,
+      s,
+      point,
+      topPercent: (point.y / ORBIT_VIEWBOX_H) * 100,
+      opacity,
+    };
+  });
+
+  const indicatorPoint = getPointAtFraction(0.06 + effectiveProgress * 0.88);
+  const stationPoint = getPointAtFraction(ACTIVE_S);
+
+  // Scroll runway height scales dynamically with the number of experiences
+  const runwayHeightVh = Math.max(240, total * 80);
+
+  const orbitalStage = (
+    <div className="w-full flex flex-col">
+      <div className="flex items-stretch gap-0 w-full h-[500px] sm:h-[520px] md:h-[540px]">
+        {/* Left: Right-bulging semicircular SVG orbital timeline */}
+        <OrbitalTrack
+          items={items}
+          progress={effectiveProgress}
+          activeIndex={activeIndex}
+          pathLength={pathData.length}
+          indicatorPoint={indicatorPoint}
+          stationPoint={stationPoint}
+          onPathMeasured={handlePathMeasured}
+          onSelectNode={handleSelectNode}
+        />
+
+        {/* Right: Three synchronized experience cards (Top, Middle Active, Bottom) */}
+        <div className="relative flex-1 min-w-0 h-full pr-3 sm:pr-5">
+          {items.map(({ exp, index, delta, topPercent, opacity }) => (
+            <ExperienceCard
+              key={exp.id}
+              experience={exp}
+              index={index}
+              delta={delta}
+              topPercent={topPercent}
+              opacity={opacity}
+              onSelect={handleSelectNode}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Subtle orbital stage indicator */}
+      <div className="flex items-center mt-3 px-1">
+        <span className="text-xs font-medium text-text-muted dark:text-text-dark-muted">
+          {prefersReduced ? 'Select a node to inspect role' : 'Scroll to orbit through experience'}
+        </span>
+      </div>
+    </div>
+  );
+
   return (
     <SectionWrapper
       id="experience"
@@ -57,45 +227,21 @@ const Experience = () => {
       title="Work Experience"
       subtitle="My professional journey, the roles, companies, and impact I've made along the way."
       alt
+      headerClassName="mb-2"
     >
-      <RevealGroup staggerDelay={120} className="relative w-full flex flex-col gap-0 before:content-[''] before:absolute before:top-0 before:bottom-0 before:left-[31px] max-sm:before:left-[15px] before:w-[2px] before:bg-[linear-gradient(to_bottom,transparent,#F5DE8F_10%,#B02618_50%,#8A1C10_90%,transparent)] before:z-0">
-        {EXPERIENCE.map(({ id, role, company, companyTag, period, desc, tags }) => (
-          <div
-            key={id}
-            className="grid grid-cols-[64px_1fr] max-sm:grid-cols-[36px_1fr] gap-6 max-sm:gap-4 pb-8 last:pb-0 relative z-[1] group"
-          >
-            {/* Left: dot column */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-[22px] h-[22px] rounded-full bg-[linear-gradient(135deg,#F5DE8F,#B02618)] shadow-[0_0_0_4px_rgba(176,38,24,0.15),0_4px_12px_rgba(176,38,24,0.25)] shrink-0 mt-4 relative transition-all duration-300 group-hover:scale-125 group-hover:shadow-[0_0_0_6px_rgba(176,38,24,0.20),0_6px_18px_rgba(176,38,24,0.35)]" aria-hidden="true" />
-            </div>
-
-            {/* Right: card */}
-            <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 sm:p-5 border border-border-light dark:border-border-dark shadow-clay dark:shadow-none relative overflow-hidden transition-all duration-300 group-hover:translate-x-1.5 group-hover:border-black/25 dark:group-hover:border-white/25 group-hover:shadow-clay-lg dark:group-hover:shadow-none before:content-[''] before:absolute before:top-0 before:left-0 before:bottom-0 before:w-1 before:bg-[linear-gradient(to_bottom,#F5DE8F,#B02618)] before:rounded-l-xl">
-              {/* Header: role + period */}
-              <div className="flex items-start justify-between flex-wrap gap-3 mb-2">
-                <h3 className="font-heading text-lg font-bold text-text-primary dark:text-text-dark-primary">{role}</h3>
-                <span className="text-xs font-medium text-accent bg-accent/10 border border-accent/15 px-3 py-1 rounded-full whitespace-nowrap">{period}</span>
-              </div>
-
-              {/* Company */}
-              <div className="text-sm font-semibold text-text-secondary dark:text-text-dark-secondary mb-2 flex items-center gap-2">
-                {company}
-                <span className="text-[11px] bg-surface-2-light dark:bg-surface-2-dark border border-border-light dark:border-border-dark px-2 py-[1px] rounded-full text-text-muted dark:text-text-dark-muted">{companyTag}</span>
-              </div>
-
-              {/* Description - 2-3 line concise summary covering all accomplishments */}
-              <p className="text-sm text-text-secondary dark:text-text-dark-secondary leading-[1.6] mb-3">{desc}</p>
-
-              {/* Tech tags - lightened and refined to complement description text */}
-              <div className="flex flex-wrap gap-1.5 mt-3" aria-label="Technologies used">
-                {tags.map((tag) => (
-                  <span key={tag} className="text-[11px] font-medium text-accent dark:text-brand-yellow bg-accent/8 dark:bg-brand-yellow/10 border border-accent/15 dark:border-brand-yellow/20 px-2.5 py-0.5 rounded-full transition-colors">{tag}</span>
-                ))}
-              </div>
-            </div>
+      {prefersReduced ? (
+        <div className="w-full py-2">{orbitalStage}</div>
+      ) : (
+        <div
+          ref={runwayRef}
+          style={{ height: `${runwayHeightVh}vh` }}
+          className="relative w-full"
+        >
+          <div className="sticky top-14 sm:top-16 w-full pt-2 pb-4">
+            {orbitalStage}
           </div>
-        ))}
-      </RevealGroup>
+        </div>
+      )}
     </SectionWrapper>
   );
 };

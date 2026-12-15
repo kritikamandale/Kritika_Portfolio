@@ -61,30 +61,6 @@ const PROJECTS = [
     liveUrl: 'https://snap-verdict.vercel.app/',
     featured: true,
   },
-  {
-    id: 'p1',
-    color: 'purple',
-    title: 'SECUREID',
-    subtitle: 'AI-POWERED STUDENT VERIFICATION',
-    image: '/kritika-mandale-project-secureid.png',
-    desc: 'Production-grade student identity management system delivering sub-2s verification times with 99.7% accuracy. Features AI facial biometrics, 100% full audit coverage, and interactive admin analytics dashboards.',
-    tags: ['FastAPI', 'React', 'PostgreSQL', 'DeepFace'],
-    githubUrl: 'https://github.com/kritikamandale/SecureID',
-    liveUrl: 'https://secureid-ten.vercel.app/',
-    featured: true,
-  },
-  {
-    id: 'p4',
-    color: 'yellow',
-    title: 'CODECURE',
-    subtitle: 'EPIDEMIC SPREAD PREDICTION',
-    image: '/kritika-mandale-project-codecure.png',
-    desc: 'End-to-end epidemic spread forecasting system analyzing transmission dynamics using ARIMA and LSTM models. Features real-time outbreak forecasting, interactive geographic dashboards, SHAP AI explainability, and SEIR modeling.',
-    tags: ['Python', 'TensorFlow', 'Streamlit', 'SHAP'],
-    liveUrl: 'https://codecuree.streamlit.app',
-    githubUrl: 'https://github.com/kritikamandale/CodeCure',
-    featured: true,
-  },
 ];
 
 const SECONDARY_PROJECTS = [
@@ -108,10 +84,9 @@ const ProjectCard = ({ project }) => {
   } = project;
 
   return (
-    <div
+    <article
       className="group relative overflow-hidden rounded-2xl border border-border-light dark:border-border-dark bg-bg-light dark:bg-dark-alt transition-all duration-300 ease-smooth hover:-translate-y-1.5 hover:shadow-card-hover hover:border-black/25 dark:hover:border-white/25 flex flex-col lg:flex-row w-full"
       tabIndex={0}
-      role="article"
       aria-label={title}
     >
       {/* Featured Badge */}
@@ -141,6 +116,8 @@ const ProjectCard = ({ project }) => {
               <img
                 src={image}
                 alt={`Kritika Mandale project screenshot - ${title}`}
+                width={1200}
+                height={750}
                 loading="lazy"
                 className="w-full h-full object-cover transition-all duration-700 group-hover:brightness-110"
                 style={{ objectPosition: imagePosition || 'center top' }}
@@ -152,6 +129,8 @@ const ProjectCard = ({ project }) => {
             src="/laptop_mockup_transparent.webp"
             alt=""
             aria-hidden="true"
+            width={1200}
+            height={750}
             className="relative z-10 w-full h-auto pointer-events-none drop-shadow-lg transform-gpu [backface-visibility:hidden]"
             loading="lazy"
           />
@@ -180,18 +159,18 @@ const ProjectCard = ({ project }) => {
         {/* Buttons: View on GitHub and Live Demo */}
         <div className="flex flex-wrap gap-2 sm:gap-3 pt-2 mt-1 items-center">
           {githubUrl && (
-            <a href={githubUrl} className="text-[11px] sm:text-[13px] font-bold no-underline inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-pill border-2 border-transparent text-white bg-[#3A2418] shadow-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-0.5 hover:bg-[#251608] hover:shadow-lg" target="_blank" rel="noopener noreferrer">
+            <a href={githubUrl} aria-label={`GitHub repository for ${title}`} className="text-[11px] sm:text-[13px] font-bold no-underline inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-pill border-2 border-transparent text-white bg-[#3A2418] shadow-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-0.5 hover:bg-[#251608] hover:shadow-lg" target="_blank" rel="noopener noreferrer">
               ↗ View on GitHub
             </a>
           )}
           {liveUrl && (
-            <a href={liveUrl} className="text-[11px] sm:text-[13px] font-bold no-underline inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-pill border-2 border-transparent text-white bg-[#B02618] shadow-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-0.5 hover:bg-[#8A1C10] hover:shadow-lg" target="_blank" rel="noopener noreferrer">
+            <a href={liveUrl} aria-label={`Live demo of ${title}`} className="text-[11px] sm:text-[13px] font-bold no-underline inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-pill border-2 border-transparent text-white bg-[#B02618] shadow-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-0.5 hover:bg-[#8A1C10] hover:shadow-lg" target="_blank" rel="noopener noreferrer">
               ↗ Live Demo
             </a>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -249,24 +228,6 @@ const Projects = () => {
           {expanded ? '↑ Show Less' : '↓ View All Projects'}
         </button>
 
-        {/* GitHub button - appears after expanding */}
-        <div
-          style={{
-            opacity: expanded ? 1 : 0,
-            transform: expanded ? 'translateY(0)' : 'translateY(12px)',
-            pointerEvents: expanded ? 'auto' : 'none',
-            transition: 'opacity 0.4s ease 0.5s, transform 0.4s ease 0.5s',
-          }}
-        >
-          <a
-            href="https://github.com/kritikamandale"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[13px] font-bold no-underline inline-flex items-center gap-2 px-8 py-3 rounded-pill border-2 border-transparent text-white bg-[#B02618] shadow-lg transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-1 hover:bg-[#8A1C10] hover:shadow-xl hover:shadow-[#B02618]/40"
-          >
-            ↗ View All Projects
-          </a>
-        </div>
       </div>
     </SectionWrapper>
   );

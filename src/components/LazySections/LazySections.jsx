@@ -6,26 +6,16 @@ import { Suspense } from 'react';
 // APIs - they cannot run on the server. Keeping the dynamic() calls here in a
 // 'use client' component is the correct Next.js 15 pattern; ssr:false is not
 // allowed inside Server Components.
-const GithubContributions = dynamic(
-  () => import('../../sections/GithubContributions/GithubContributions'),
-  { ssr: false }
-);
 const Achievements = dynamic(
-  () => import('../../sections/Achievements/Achievements'),
-  { ssr: false }
+  () => import('../../sections/Achievements/Achievements')
 );
 const Certificates = dynamic(
-  () => import('../../sections/Certificates/Certificates'),
-  { ssr: false }
+  () => import('../../sections/Certificates/Certificates')
 );
 
 export default function LazySections() {
   return (
     <>
-      <Suspense fallback={<div style={{ height: '400px', background: 'var(--color-background-secondary)' }} />}>
-        <GithubContributions />
-      </Suspense>
-
       <Suspense fallback={<div style={{ height: '100vh', background: 'var(--color-background-secondary)' }} />}>
         <Achievements />
       </Suspense>

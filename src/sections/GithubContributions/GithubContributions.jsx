@@ -78,7 +78,6 @@ const GithubContributions = () => {
       label="Open Source"
       title="GitHub Activity"
       subtitle={`@${USERNAME} - Contribution statistics`}
-      alt
     >
       <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-4 md:p-5 border border-border-light dark:border-border-dark shadow-clay dark:shadow-none flex flex-col gap-3 w-full">
 
@@ -110,25 +109,15 @@ const GithubContributions = () => {
             </span>
           </div>
           <div
-            className="rounded-xl border border-border-light dark:border-border-dark overflow-x-auto p-2 md:p-3"
-            style={{
-              background: '#ffffff',
-            }}
+            className="rounded-xl border border-border-light dark:border-border-dark overflow-x-auto p-2 md:p-3 bg-white dark:bg-[#0d1117]"
           >
-            <style>{`
-              [data-theme="dark"] .gh-chart-container {
-                background: linear-gradient(135deg, #0d1117 0%, #161b22 100%) !important;
-              }
-            `}</style>
-            {/* Capped width: the image preserves its aspect ratio (h-auto), so
-                letting it stretch to the full-width card would blow up its
-                height proportionally. Keep it at a fixed, readable size and
-                center it - minWidth still lets it overflow-x-scroll on
-                narrow/mobile containers instead of squashing illegibly. */}
-            <div className="gh-chart-container max-w-3xl mx-auto" style={{ minWidth: '680px' }}>
+            <div className="max-w-3xl mx-auto" style={{ minWidth: '680px' }}>
               <img
-                src={`https://ghchart.rshah.org/${USERNAME}`}
+                src={`https://ghchart.rshah.org/B02618/${USERNAME}`}
                 alt={`${USERNAME}'s GitHub contribution chart`}
+                width={722}
+                height={112}
+                decoding="async"
                 className="gh-chart-img w-full h-auto block"
                 loading="lazy"
                 onError={(e) => {

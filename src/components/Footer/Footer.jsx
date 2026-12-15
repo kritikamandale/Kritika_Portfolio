@@ -62,6 +62,11 @@ const Footer = () => {
               <div className="flex flex-col gap-1.5 max-md:items-center">
                 <a href="#stack" className="text-footer-text text-sm font-medium opacity-85 no-underline leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow">My Stack</a>
                 <a href="#experience" className="text-footer-text text-sm font-medium opacity-85 no-underline leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow">Experience</a>
+                <a href="#github" className="text-footer-text text-sm font-medium opacity-85 no-underline leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow">GitHub</a>
+                <a href="#achievements" className="text-footer-text text-sm font-medium opacity-85 no-underline leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow">Achievements</a>
+              </div>
+              <div className="flex flex-col gap-1.5 max-md:items-center">
+                <a href="#certificates" className="text-footer-text text-sm font-medium opacity-85 no-underline leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow">Certificates</a>
                 <a href="#contact" className="text-footer-text text-sm font-medium opacity-85 no-underline leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow">Contact</a>
               </div>
             </div>

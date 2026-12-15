@@ -1,5 +1,6 @@
 'use client';
 // src/sections/Certificates/Certificates.jsx
+import SectionCorners from '../../components/SectionCorners/SectionCorners';
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { useLenis } from 'lenis/react';
@@ -78,9 +79,11 @@ const HeadingStar = () => (
 
 const CertCard = ({ cert, onOpen }) => (
   <div className="group relative flex flex-col shrink-0 w-[80vw] max-w-[340px] md:w-[360px] bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-2xl p-5 lg:p-6 transition-shadow duration-300 hover:shadow-card-hover">
-    <div
-      className="relative mb-4 h-40 overflow-hidden rounded-lg cursor-pointer border border-border-light dark:border-border-dark bg-white dark:bg-black/20"
+    <button
+      type="button"
+      className="relative mb-4 h-40 w-full block overflow-hidden rounded-lg cursor-pointer border border-border-light dark:border-border-dark bg-white dark:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
       onClick={() => onOpen(cert.image)}
+      aria-label={`View full certificate for ${cert.title} from ${cert.issuer}`}
       title="Click to view full certificate"
     >
       <Image
@@ -90,7 +93,7 @@ const CertCard = ({ cert, onOpen }) => (
         sizes="(max-width: 768px) 90vw, 360px"
         className="object-contain transition-transform duration-300 group-hover:scale-105"
       />
-    </div>
+    </button>
 
     <div className="flex flex-col flex-grow">
       <h3 className="font-heading text-base leading-tight font-bold text-text-primary dark:text-text-dark-primary mb-1 min-h-[2.5rem] line-clamp-2">
@@ -253,14 +256,15 @@ const Certificates = () => {
             : "sticky top-0 h-[100dvh] md:h-screen overflow-hidden flex flex-col justify-center"
         }
       >
+        <SectionCorners section="certificates" />
         {/* Header */}
-        <div className="max-w-[1800px] mx-auto px-4 md:px-8 lg:px-12 w-full mb-8 md:mb-10">
+        <div className="relative max-w-[1400px] mx-auto px-4 md:px-8 lg:px-12 w-full mb-8 md:mb-10 flex flex-col text-center items-center">
           <span className="section-label">Certifications</span>
-          <h2 className="section-title !mb-3 flex items-center gap-3">
+          <h2 className="section-title !mb-3 flex items-center justify-center gap-3 flex-wrap">
             Certificates & Credentials
             <HeadingStar />
           </h2>
-          <p className="section-subtitle !text-left !mx-0 max-w-2xl">
+          <p className="section-subtitle max-w-2xl">
             Relentless learning and official accreditations across AI and Full-Stack technologies.
             <span> Scroll to browse →</span>
           </p>
