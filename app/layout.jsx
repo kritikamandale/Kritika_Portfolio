@@ -44,7 +44,7 @@ const firaCode = Fira_Code({
 })
 
 export const metadata = {
-  metadataBase: new URL('https://kritikamandale.dev'),
+  metadataBase: new URL('https://www.kritikamandale.dev'),
   title: 'Kritika Mandale | Full Stack & AI Developer',
   description: 'Kritika Mandale is a full stack and AI developer building projects like SkinAI and HireLens, based in Nagpur, India.',
   keywords: ['Web Developer', 'AI Developer', 'React', 'Frontend', 'Portfolio', 'Full Stack Developer', 'Kritika Mandale'],
@@ -69,7 +69,7 @@ export const metadata = {
   openGraph: {
     title: 'Kritika Mandale | Full Stack & AI Developer',
     description: 'Kritika Mandale is a full stack and AI developer building projects like SkinAI and HireLens, based in Nagpur, India.',
-    url: 'https://kritikamandale.dev',
+    url: 'https://www.kritikamandale.dev',
     siteName: 'Kritika Mandale Portfolio',
     images: [{ url: '/kritika-mandale-og-image.webp?v=2', width: 1200, height: 630, alt: 'Kritika Mandale Portfolio' }],
     type: 'website',
@@ -121,7 +121,7 @@ export default function RootLayout({ children }) {
               "@type": "Person",
               "name": "Kritika Mandale",
               "jobTitle": "Full Stack and AI Developer",
-              "url": "https://kritikamandale.dev",
+              "url": "https://www.kritikamandale.dev",
               "sameAs": [
                 "https://linkedin.com/in/kritikamandale",
                 "https://github.com/kritikamandale",
