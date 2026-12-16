@@ -59,9 +59,18 @@ export default function HeroSection() {
             <span className="poster-word">Mandale</span>
           </h1>
         </div>
-        <Image className="poster-portrait" src="/kritika-mandale-hero-cutout.webp"
-          width={907} height={1297} sizes="(max-width: 600px) 90vw, 50vw"
-          alt="Kritika Mandale, AI and Full-Stack Developer" priority />
+        <Image
+          className="poster-portrait"
+          src="/kritika-mandale-hero-cutout.webp"
+          width={907}
+          height={1297}
+          sizes="(max-width: 600px) 90vw, 50vw"
+          alt="Kritika Mandale, AI and Full-Stack Developer"
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+          priority
+        />
       </div>
       <div className="role-marquee" aria-hidden="true">
         <div className="role-track" aria-hidden="true">

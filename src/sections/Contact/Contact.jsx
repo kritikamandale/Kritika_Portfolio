@@ -6,6 +6,7 @@
 // (see .env.example) despite the env vars/CSP allowances existing.
 // ============================================================
 
+import SectionCorners from '../../components/SectionCorners/SectionCorners';
 import React, { useState } from 'react';
 import Button from '../../components/Button/Button';
 import RevealGroup from '../../components/RevealGroup/RevealGroup';
@@ -43,7 +44,7 @@ const Contact = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      
+
       let data;
       try {
         data = await res.json();
@@ -86,14 +87,15 @@ const Contact = () => {
         }
       `}</style>
 
-      <section className="bg-surface-2-light dark:bg-surface-2-dark py-12 md:py-16 sm:py-8 flex flex-col items-center justify-center" id="contact" aria-label="Contact">
-        <div className="max-w-[1800px] mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center px-4 md:px-8 lg:px-12">
+      <section className="relative isolate bg-surface-2-light dark:bg-surface-2-dark py-12 md:py-16 sm:py-8 flex flex-col items-center justify-center" id="contact" aria-label="Contact">
+        <SectionCorners section="contact" />
+        <div className="relative max-w-[1800px] mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center px-4 md:px-8 lg:px-12">
 
           <RevealGroup staggerDelay={100} className="w-full flex flex-col items-start gap-4 text-left">
-            <h2 className="font-heading text-[clamp(3rem,7vw,5.5rem)] font-light tracking-[-0.02em] leading-[1.05] text-text-primary dark:text-text-dark-primary text-left w-full">
+            <h2 className="section-title !mb-3 text-left w-full">
               Let&apos;s Build Something <br /> Smart Together
             </h2>
-            <p className="text-[clamp(1.125rem,2.5vw,1.5rem)] text-text-secondary dark:text-text-dark-secondary mt-2 max-w-[540px] leading-[1.5]">
+            <p className="section-subtitle !text-left !mx-0 mt-2 max-w-[540px]">
               Available for projects, internships, and collaborative AI product development. I respond within 24 hours.
             </p>
           </RevealGroup>

@@ -196,7 +196,8 @@
   }
 
   .section-title {
-    font-size: theme('fontSize.3xl.0');
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.15;
     font-weight: 600;
     color: theme('colors.text.primary');
     margin-bottom: 0.5rem;
@@ -225,10 +226,10 @@
   }
 
   .section-subtitle {
-    font-size: theme('fontSize.md.0');
+    font-size: clamp(0.95rem, 1.3vw, 1.125rem);
     color: theme('colors.text.secondary');
     max-width: 100%;
-    line-height: 1.7;
+    line-height: 1.65;
     margin: 0 auto;
   }
 

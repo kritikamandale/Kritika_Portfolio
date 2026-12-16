@@ -7,6 +7,7 @@
 // ============================================================
 
 import React from 'react';
+import SectionCorners from '../SectionCorners/SectionCorners';
 
 const HeadingStar = () => (
   <svg viewBox="0 0 100 100" className="heading-star" fill="currentColor">
@@ -40,6 +41,7 @@ const SectionWrapper = ({
   maxWidth,
   ariaLabel,
   className = '',
+
   headerClassName = '',
   children,
 }) => {
@@ -48,15 +50,16 @@ const SectionWrapper = ({
       id={id}
       aria-label={ariaLabel || title || label || id}
       className={`
-        w-full flex flex-col justify-center
+        w-full flex flex-col justify-center relative isolate
         py-12 md:py-16
         transition-colors duration-400
         ${alt ? 'bg-surface-2-light dark:bg-surface-2-dark' : 'bg-bg-light dark:bg-bg-dark'}
         ${className}
       `}
     >
+      <SectionCorners section={id} />
       <div 
-        className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 w-full"
+        className={`max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 w-full relative`}
         style={maxWidth ? { maxWidth } : {}}
       >
         {/* Section header block */}

@@ -459,7 +459,7 @@ const Services = () => {
                   className="absolute top-0 bottom-0 w-[0.125rem] bg-[#F5DE8F] pointer-events-none"
                   style={{ boxShadow: '0 0 12px 2px rgba(245,222,143,0.85), 0 0 28px 6px rgba(176,38,24,0.35)' }}
                   animate={{ left: ['0%', '100%'] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+                  transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                 />
               )}
             </div>

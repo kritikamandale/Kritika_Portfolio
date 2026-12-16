@@ -8,10 +8,10 @@ import About from '../src/sections/About/About'
 import Stack from '../src/sections/Stack/Stack'
 import Projects from '../src/sections/Projects/Projects'
 import Experience from '../src/sections/Experience/Experience'
+import GithubContributions from '../src/sections/GithubContributions/GithubContributions'
 import Contact from '../src/sections/Contact/Contact'
 import Footer from '../src/components/Footer/Footer'
 import PageClient from '../src/components/PageClient/PageClient'
-import Mindset from '../src/sections/Mindset/Mindset'
 // Client wrapper that holds ssr:false dynamic() imports (not allowed in Server Components)
 import LazySections from '../src/components/LazySections/LazySections'
 
@@ -34,8 +34,8 @@ export default function Home() {
         <About />
         <Projects />
         <Experience />
+        <GithubContributions />
         <Stack />
-        <Mindset />
 
         <LazySections />
 

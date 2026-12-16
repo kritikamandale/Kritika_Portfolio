@@ -1,0 +1,28 @@
+.section-corner-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.section-corner {
+  position: absolute;
+  top: 0;
+  width: clamp(80px, 24vw, 340px);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--brick-red);
+}
+.corner-left { left: 0; }
+.corner-right { right: 0; }
+.corner-bottom { top: auto; bottom: 0; transform: scaleY(-1); }
+.section-corner-dot {
+  filter: drop-shadow(0 0 2px #ffd6a8) drop-shadow(0 0 5px currentColor);
+}
+.corner-shine { filter: drop-shadow(0 0 2px #e7a568); }
+@media (prefers-reduced-motion: no-preference) {
+  .corner-shine { animation: corner-shimmer 6s linear infinite; }
+  .corner-right .corner-shine { animation-delay: -4s; }
+  @keyframes corner-shimmer { to { stroke-dashoffset: -100; } }
+}

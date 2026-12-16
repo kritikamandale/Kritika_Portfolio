@@ -9,7 +9,7 @@ import React from 'react';
 import SectionWrapper from '../../components/SectionWrapper/SectionWrapper';
 import Button from '../../components/Button/Button';
 import RevealGroup from '../../components/RevealGroup/RevealGroup';
-import { Trophy, Brain, Users, Layers, MapPin } from 'lucide-react';
+import { Lightbulb, Workflow, Users, Layers, MapPin } from 'lucide-react';
 
 // ── Static stat block (no counter animation) ─────────────────
 const StatBlock = ({ num, label }) => (
@@ -24,11 +24,10 @@ const StatBlock = ({ num, label }) => (
 );
 
 const TECH_TAGS = [
-  { label: 'LLMs & GenAI', hot: true },
-  { label: 'Full Stack Dev', hot: true },
-  { label: 'ML Engineering', hot: true },
-  { label: 'React/Node', hot: true },
-  { label: 'Python', hot: true },
+  { label: 'AI/ML Engineering', hot: true },
+  { label: 'Full-Stack Development', hot: true },
+  { label: 'Python & FastAPI', hot: true },
+  { label: 'Generative AI & RAG', hot: true },
 ];
 
 const STATS = [
@@ -39,32 +38,32 @@ const STATS = [
 
 const CARDS = [
   {
-    icon: Trophy,
-    title: 'Proven under pressure',
-    desc: 'From Openpools to NASA Space Apps, I thrive in high-stakes environments and deliver winning solutions under tight deadlines.',
+    icon: Lightbulb,
+    title: 'Problem-solving mindset',
+    desc: 'From hackathon challenges to real-world apps, I focus on understanding the problem and building practical, impactful solutions.',
     iconBg: 'bg-accent/10',
     iconColor: 'text-accent',
   },
   {
-    icon: Brain,
-    title: 'AI-first thinking',
-    desc: 'I architect intelligent systems, leveraging LLMs and ML models to solve real-world problems, not just write code.',
+    icon: Workflow,
+    title: 'Product-minded engineering',
+    desc: 'I look beyond the code to understand user needs, combining engineering and creativity to build intuitive, scalable products.',
     iconBg: 'bg-brand-yellow/15',
     iconColor: 'text-brand-yellow',
   },
   {
     icon: Users,
-    title: 'Community builder',
-    desc: 'Co-coordinating HackronyX and leading student tech communities taught me that the best innovations come from collaboration.',
+    title: 'Collaborative builder',
+    desc: 'Team projects and student tech communities have sharpened how I collaborate, share ideas, and build meaningful work together.',
     iconBg: 'bg-brand-yellow/20',
     iconColor: 'text-brand-yellow',
   },
   {
     icon: Layers,
     title: 'End-to-end ownership',
-    desc: 'I close the full loop, from fine-tuning ML models to deploying scalable web interfaces that users love.',
+    desc: 'I take projects from initial idea to working app — building predictive ML models, FastAPI backends, and clean user interfaces.',
     iconBg: 'bg-brand-slate/10',
-    iconColor: 'text-brand-slate',
+    iconColor: 'text-brand-slate dark:text-text-dark-primary',
   },
 ];
 
@@ -91,11 +90,11 @@ const About = () => {
             <div className="flex flex-col gap-4">
               <div className="inline-flex items-center gap-2 font-sans text-xs sm:text-sm font-semibold text-accent dark:text-brand-yellow bg-surface-2-light dark:bg-surface-2-dark border border-border-light dark:border-border-dark px-3.5 py-1.5 rounded-pill w-fit">
                 <MapPin className="w-4 h-4 text-accent dark:text-brand-yellow shrink-0" />
-                Nagpur · Open to opportunities
+                Nagpur, India · Open to opportunities
               </div>
 
               <p className="text-sm sm:text-base text-text-secondary dark:text-text-dark-secondary leading-relaxed">
-                Hi, I&apos;m Kritika Mandale. I build intelligent web applications that pair AI with seamless user experiences. I handle end-to-end product development from fine-tuning ML models to shipping scalable interfaces fast. Open to internships, freelancing, and AI product builds.
+                Hi, I&apos;m Kritika Mandale. I build AI-powered applications across machine learning, computer vision, NLP, and full-stack development — taking ideas from data and ML models to FastAPI backends and user-friendly interfaces.
               </p>
 
               <div className="flex flex-wrap gap-2 mt-1">

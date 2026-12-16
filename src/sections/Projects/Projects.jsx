@@ -49,33 +49,6 @@ const PROJECTS = [
     liveUrl: 'https://milaap-five.vercel.app/',
     featured: true,
   },
-  {
-    id: 'p5',
-    color: 'orange',
-    title: 'SNAPVERDICT',
-    subtitle: 'MULTI-MODAL EVIDENCE REVIEW',
-    image: '/kritika-mandale-project-snapverdict.png',
-    desc: 'Automated visual evidence review system processing damage claims across cars, laptops, and packages. Powered by Gemini 2.5 Flash vision analysis, history-based risk assessment, a FastAPI backend, and API quota management.',
-    tags: ['Python', 'FastAPI', 'Gemini API', 'Pandas'],
-    githubUrl: 'https://github.com/kritikamandale/SnapVerdict',
-    liveUrl: 'https://snap-verdict.vercel.app/',
-    featured: true,
-  },
-];
-
-const SECONDARY_PROJECTS = [
-  {
-    id: 'p3',
-    color: 'mint',
-    title: 'Civicsense',
-    subtitle: 'AI PUBLIC TRIAGE',
-    image: '/kritika-mandale-project-smart-grievance.png',
-    desc: 'Automated public grievance triaging system using Natural Language Processing to instantly categorize and route citizen complaints. Features instant department routing, public tracking dashboards, and a secure government portal.',
-    tags: ['Python', 'NLP', 'Full-Stack', 'Machine Learning'],
-    githubUrl: null,
-    liveUrl: 'https://amravati-hackgen-x.vercel.app/',
-    featured: false,
-  },
 ];
 
 const ProjectCard = ({ project }) => {
@@ -175,10 +148,6 @@ const ProjectCard = ({ project }) => {
 };
 
 const Projects = () => {
-  const [expanded, setExpanded] = React.useState(false);
-
-  const visibleProjects = expanded ? PROJECTS : PROJECTS.slice(0, 4);
-
   return (
     <SectionWrapper
       id="projects"
@@ -187,47 +156,21 @@ const Projects = () => {
       subtitle="Engineering intelligent systems at the intersection of AI, Full-Stack, and High-Performance Web."
     >
       <RevealGroup staggerDelay={90} className="flex flex-col gap-8 lg:gap-10 mt-4">
-        {visibleProjects.map((project) => (
+        {PROJECTS.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </RevealGroup>
 
-      {/* Expandable secondary projects */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateRows: expanded ? '1fr' : '0fr',
-          transition: 'grid-template-rows 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-      >
-        <div style={{ overflow: 'hidden' }}>
-          <div className="flex flex-col gap-12 mt-12">
-            {SECONDARY_PROJECTS.map((project, i) => (
-              <div
-                key={project.id}
-                style={{
-                  opacity: expanded ? 1 : 0,
-                  transform: expanded ? 'translateY(0)' : 'translateY(24px)',
-                  transition: `opacity 0.5s ease ${i * 120 + 200}ms, transform 0.5s ease ${i * 120 + 200}ms`,
-                }}
-              >
-                <ProjectCard project={project} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Buttons row */}
       <div className="mt-16 flex flex-col items-center gap-5 w-full">
-        {/* Show more / show less toggle */}
-        <button
-          onClick={() => setExpanded((prev) => !prev)}
-          className="text-[13px] font-bold inline-flex items-center gap-2 px-8 py-3 rounded-pill border-2 border-text-primary/25 dark:border-text-dark-primary/25 text-text-primary dark:text-text-dark-primary bg-surface-2-light dark:bg-surface-2-dark shadow-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-1 hover:border-text-primary dark:hover:border-text-dark-primary hover:shadow-lg"
+        <a
+          href="https://github.com/kritikamandale"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[13px] font-bold no-underline inline-flex items-center gap-2 px-8 py-3 rounded-pill border-2 border-text-primary/25 dark:border-text-dark-primary/25 text-text-primary dark:text-text-dark-primary bg-surface-2-light dark:bg-surface-2-dark shadow-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-1 hover:border-text-primary dark:hover:border-text-dark-primary hover:shadow-lg"
         >
-          {expanded ? '↑ Show Less' : '↓ View All Projects'}
-        </button>
-
+          ↗ View All Projects on GitHub
+        </a>
       </div>
     </SectionWrapper>
   );

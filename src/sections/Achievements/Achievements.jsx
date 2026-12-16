@@ -1,5 +1,6 @@
 'use client';
 
+import SectionCorners from '../../components/SectionCorners/SectionCorners';
 import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -355,17 +356,18 @@ const Achievements = () => {
         }
       >
 
+        <SectionCorners section="achievements" />
         <div className="max-w-[1800px] mx-auto px-4 md:px-8 lg:px-12 flex flex-col md:flex-row gap-6 md:gap-20 w-full relative">
           
           {/* LEFT PANEL: Typography */}
           <div className="w-full md:w-[45%] flex flex-col z-10 justify-center">
-            <div className="bg-[#B02618]/10 text-[#B02618] text-[11px] font-bold uppercase tracking-[0.15em] py-1.5 px-4 rounded-full w-fit mb-6">
-              RECOGNITIONS
-            </div>
+            <span className="section-label w-fit mb-4">
+              Recognitions
+            </span>
 
-            <h2 className="text-[clamp(2.5rem,4vw,3.5rem)] font-heading font-extrabold text-text-primary dark:text-text-dark-primary leading-[1.1] mb-6 flex items-start gap-4">
+            <h2 className="section-title !mb-5 flex-wrap">
               Hackathons & Awards
-              <svg viewBox="0 0 100 100" fill="currentColor" className="w-8 h-8 text-[#B02618] shrink-0 mt-2">
+              <svg viewBox="0 0 100 100" fill="currentColor" className="heading-star">
                 <g transform="translate(50, 50)">
                   <ellipse cx="0" cy="-25" rx="14" ry="25" />
                   <ellipse cx="0" cy="-25" rx="14" ry="25" transform="rotate(72)" />
@@ -379,7 +381,7 @@ const Achievements = () => {
             
             {/* Hidden on mobile so the pinned card-stack has room to fit within
                 one viewport; shown from md up. */}
-            <p className="hidden md:block text-text-secondary dark:text-text-dark-secondary leading-[1.8] text-lg font-medium">
+            <p className="hidden md:block section-subtitle !text-left !mx-0">
               A chronicle of high-intensity builds, competitive engineering, and national-level technical triumphs.
             </p>
           </div>

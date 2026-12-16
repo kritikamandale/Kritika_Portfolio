@@ -16,7 +16,6 @@ const NAV_LINKS = [
   { label: 'About', href: '#about' },
   { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Mindset', href: '#mindset' },
 ];
 
 const Navbar = () => {
@@ -88,18 +87,18 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100%-2rem)] md:max-w-none md:w-max max-md:w-[calc(100%-2rem)] transition-all duration-500 ease-out bottom-8
+      className={`fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100%-2rem)] md:max-w-none md:w-max max-md:w-[calc(100%-2rem)] transition-all duration-500 ease-out bottom-5
       ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-[150%] opacity-0 pointer-events-none'}`}
       aria-label="Primary navigation"
     >
-      <div className="flex items-center justify-between gap-6 px-6 py-2.5 bg-gradient-to-r from-[#B02618] to-[#8A1C10] backdrop-blur-md rounded-full shadow-lg border-none">
+      <div className="flex items-center justify-between gap-3.5 px-4 py-1.5 bg-gradient-to-r from-[#B02618] to-[#8A1C10] backdrop-blur-md rounded-full shadow-lg border-none">
         {/* Logo */}
-        <a href={resolveHref('#hero')} className="font-heading text-15 font-bold text-white tracking-[-0.02em] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md">
+        <a href={resolveHref('#hero')} className="font-heading text-13 font-bold text-white tracking-[-0.02em] flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md">
           ✦ <span>kritikalog</span>
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-1" role="list">
+        <ul className="hidden md:flex items-center gap-0.5" role="list">
           {NAV_LINKS.map((link) => {
             const { label, href } = link;
             const isActive = isLinkActive(link);
@@ -108,7 +107,7 @@ const Navbar = () => {
                 <a
                   href={resolveHref(href)}
                   className={`
-                    text-13 px-4 py-1.5 rounded-full transition-colors duration-250 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
+                    text-12 px-2.5 py-1 rounded-full transition-colors duration-250 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                     ${isActive 
                       ? 'text-white bg-white/20 font-bold' 
                       : 'font-semibold text-white/90 hover:text-white hover:bg-white/20'
@@ -123,13 +122,13 @@ const Navbar = () => {
         </ul>
 
         {/* Desktop CTA */}
-        <div className="hidden md:flex items-center gap-4">
-          <div className="w-[1px] h-5 bg-white/30 shrink-0 mx-1" />
+        <div className="hidden md:flex items-center gap-2.5">
+          <div className="w-[1px] h-4 bg-white/30 shrink-0 mx-0.5" />
           <a
             href="/Kritika_Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[13px] whitespace-nowrap px-4 py-1.5 rounded-full font-bold border border-white/40 text-white hover:bg-white/20 transition-all duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="text-[12px] whitespace-nowrap px-3 py-1 rounded-full font-bold border border-white/40 text-white hover:bg-white/20 transition-all duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Resume ↗
           </a>

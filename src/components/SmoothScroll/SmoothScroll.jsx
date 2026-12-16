@@ -88,10 +88,10 @@ const SmoothScroll = ({ children }) => {
       // normalises the wheel - this is what makes the scrub/snap timelines
       // behave identically on mobile and desktop.
       options={{
-        lerp: 0.1,
-        duration: 1.2,
+        lerp: 0.12,
         smoothWheel: true,
-        wheelMultiplier: 1.8,
+        wheelMultiplier: 0.45,
+        touchMultiplier: 0.7,
         syncTouch: true,
         autoRaf: false,
       }}
