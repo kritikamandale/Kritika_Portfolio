@@ -163,15 +163,17 @@ const About = () => {
         align="center"
         alt
       >
-        <RevealGroup staggerDelay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))] gap-4 sm:gap-5 mt-1 mb-5 sm:mb-6 w-full items-stretch">
-          {STATS.map((stat, i) => (
-            <StatBlock
-              key={i}
-              {...stat}
-              onClick={stat.isCopyright ? () => setCopyrightModalOpen(true) : undefined}
-            />
-          ))}
-        </RevealGroup>
+        <div id="about-stats" className="w-full">
+          <RevealGroup staggerDelay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))] gap-4 sm:gap-5 mt-1 mb-5 sm:mb-6 w-full items-stretch">
+            {STATS.map((stat, i) => (
+              <StatBlock
+                key={i}
+                {...stat}
+                onClick={stat.isCopyright ? () => setCopyrightModalOpen(true) : undefined}
+              />
+            ))}
+          </RevealGroup>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-stretch">
           {/* ── LEFT COLUMN ── */}

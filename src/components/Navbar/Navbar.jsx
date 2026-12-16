@@ -36,8 +36,11 @@ const Navbar = () => {
     const updateOpacity = () => {
       const scrollY = window.scrollY || 0;
       const start = 20;
-      const end = Math.max(260, window.innerHeight * 0.45);
-      const next = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
+      const statsEl = document.getElementById('about-stats');
+      const end = statsEl
+        ? Math.max(400, scrollY + statsEl.getBoundingClientRect().bottom - window.innerHeight + 40)
+        : Math.max(400, window.innerHeight * 0.9);
+      const next = Math.min(1, Math.max(0, (scrollY - start) / Math.max(1, end - start)));
       setNavOpacity(next);
     };
 
