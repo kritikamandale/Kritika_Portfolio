@@ -22,26 +22,34 @@ const Navbar = () => {
   const pathname = usePathname();
   const [active, setActive] = useState('hero');
   const [menuOpen, setMenu] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+  const [navOpacity, setNavOpacity] = useState(0);
 
   // All links are hash-based and scroll within the homepage. When we're not on
   // the homepage, hash links need a leading "/" so they navigate home first.
   const resolveHref = (href) => (href.startsWith('#') && pathname !== '/' ? `/${href}` : href);
   const isLinkActive = (link) => active === link.href.slice(1);
 
-  /* ── Hover top space detection ── */
+  /* ── Smooth scroll-driven reveal on homepage ── */
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      // Re-show navbar if mouse is within bottom 120px
-      if (window.innerHeight - e.clientY < 120) {
-        setIsHovered(true);
-      } else {
-        setIsHovered(false);
-      }
+    if (pathname !== '/') return;
+
+    const updateOpacity = () => {
+      const scrollY = window.scrollY || 0;
+      const start = 20;
+      const end = Math.max(260, window.innerHeight * 0.45);
+      const next = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
+      setNavOpacity(next);
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+
+    const rafId = requestAnimationFrame(updateOpacity);
+    window.addEventListener('scroll', updateOpacity, { passive: true });
+    window.addEventListener('resize', updateOpacity, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', updateOpacity);
+      window.removeEventListener('resize', updateOpacity);
+    };
+  }, [pathname]);
 
   /* ── Active section detection ── */
   useEffect(() => {
@@ -83,22 +91,25 @@ const Navbar = () => {
     setMenu(false);
   };
 
-  const isVisible = active === 'hero' || isHovered || menuOpen;
+  const effectiveOpacity = menuOpen || pathname !== '/' ? 1 : navOpacity;
+  const isInteractive = effectiveOpacity > 0.05;
 
   return (
     <nav
-      className={`fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100%-2rem)] md:max-w-none md:w-max max-md:w-[calc(100%-2rem)] transition-all duration-500 ease-out bottom-5
-      ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-[150%] opacity-0 pointer-events-none'}`}
+      className={`fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100%-2rem)] md:max-w-none md:w-max max-md:w-[calc(100%-2rem)] transition-opacity duration-150 ease-out bottom-5 ${isInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+      style={{ opacity: effectiveOpacity }}
+      aria-hidden={!isInteractive}
       aria-label="Primary navigation"
     >
-      <div className="flex items-center justify-between gap-3.5 px-4 py-1.5 bg-gradient-to-r from-[#B02618] to-[#8A1C10] backdrop-blur-md rounded-full shadow-lg border-none">
+      <div className="flex items-center justify-between gap-5 sm:gap-7 px-6 sm:px-8 py-2.5 sm:py-3 bg-gradient-to-r from-[#B02618] to-[#8A1C10] backdrop-blur-md rounded-full shadow-lg border-none">
         {/* Logo */}
-        <a href={resolveHref('#hero')} className="font-heading text-13 font-bold text-white tracking-[-0.02em] flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md">
+        <a href={resolveHref('#hero')} className="font-heading text-sm sm:text-base font-bold text-white tracking-[-0.02em] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md">
           ✦ <span>kritikalog</span>
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-0.5" role="list">
+        <ul className="hidden md:flex items-center gap-2" role="list">
           {NAV_LINKS.map((link) => {
             const { label, href } = link;
             const isActive = isLinkActive(link);
@@ -107,9 +118,9 @@ const Navbar = () => {
                 <a
                   href={resolveHref(href)}
                   className={`
-                    text-12 px-2.5 py-1 rounded-full transition-colors duration-250 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
-                    ${isActive 
-                      ? 'text-white bg-white/20 font-bold' 
+                    text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-colors duration-250 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
+                    ${isActive
+                      ? 'text-white bg-white/20 font-bold'
                       : 'font-semibold text-white/90 hover:text-white hover:bg-white/20'
                     }
                   `}
@@ -122,13 +133,13 @@ const Navbar = () => {
         </ul>
 
         {/* Desktop CTA */}
-        <div className="hidden md:flex items-center gap-2.5">
-          <div className="w-[1px] h-4 bg-white/30 shrink-0 mx-0.5" />
+        <div className="hidden md:flex items-center gap-3.5">
+          <div className="w-[1px] h-5 bg-white/30 shrink-0 mx-1" />
           <a
             href="/Kritika_Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[12px] whitespace-nowrap px-3 py-1 rounded-full font-bold border border-white/40 text-white hover:bg-white/20 transition-all duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="text-xs sm:text-sm whitespace-nowrap px-4 py-1.5 rounded-full font-bold border border-white/40 text-white hover:bg-white/20 transition-all duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Resume ↗
           </a>

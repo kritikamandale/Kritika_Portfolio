@@ -34,9 +34,9 @@ export default function HeroSection() {
           invalidateOnRefresh: true,
         },
       });
-      sequence.fromTo(first, { x: 0 }, { x: () => travel(first) }, 0)
+      sequence.fromTo(first, { x: 0 }, { x: () => -travel(first) }, 0)
         .fromTo(stage.querySelector('.identity-labels'), { opacity: 1 }, { opacity: 0, duration: 0.18 }, 0)
-        .fromTo(last, { x: 0 }, { x: () => -travel(last) }, 0)
+        .fromTo(last, { x: 0 }, { x: () => travel(last) }, 0)
         .fromTo(stage.querySelector('.poster-portrait'), { scale: 1 }, { scale: 1.1 }, 0);
       let active = true;
       document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh(); });

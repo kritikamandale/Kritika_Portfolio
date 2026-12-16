@@ -210,13 +210,6 @@ const Experience = () => {
           ))}
         </div>
       </div>
-
-      {/* Subtle orbital stage indicator */}
-      <div className="flex items-center mt-3 px-1">
-        <span className="text-xs font-medium text-text-muted dark:text-text-dark-muted">
-          {prefersReduced ? 'Select a node to inspect role' : 'Scroll to orbit through experience'}
-        </span>
-      </div>
     </div>
   );
 
