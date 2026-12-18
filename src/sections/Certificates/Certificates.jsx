@@ -1,17 +1,12 @@
 'use client';
 // src/sections/Certificates/Certificates.jsx
 import SectionCorners from '../../components/SectionCorners/SectionCorners';
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useLenis } from 'lenis/react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import { CARD_STEP, useCardScroll } from '../../hooks/useCardScroll';
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 
 const CERTIFICATES = [
   {
@@ -137,7 +132,6 @@ const CertCard = ({ cert, onOpen }) => (
 
 const Certificates = () => {
   const sectionRef = useRef(null);
-  const stickyRef = useRef(null);
   const trackRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const lenis = useLenis();
@@ -162,86 +156,70 @@ const Certificates = () => {
     };
   }, [selectedImage, lenis]);
 
-  // Refresh ScrollTrigger after layout settles & certificate images load
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 600);
-    return () => clearTimeout(timer);
+  const target = useRef(0);
+  const requestDraw = useRef(null);
+  const renderTrack = useCallback(progress => {
+    target.current = progress ?? 0;
+    requestDraw.current?.();
   }, []);
+  useCardScroll(sectionRef, prefersReduced, renderTrack);
 
-  // Horizontal scroll - enabled on ALL viewports (mobile + desktop). Uses
-  // NATIVE CSS sticky for pinning (no GSAP pin) so it stays buttery-smooth
-  // with Lenis and never glitches when handing off from vertical to
-  // horizontal scrolling.
-  useGSAP(() => {
-    // Respect prefers-reduced-motion: skip the pin + horizontal-scroll
-    // choreography and let the rail be a plain, natively swipeable row (see
-    // the reduced-motion className branches below).
-    if (prefersReduced) return;
+  React.useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (prefersReduced || !track || track.children.length < 2) return;
+    let stride;
+    let position = target.current;
+    let frame = 0;
+    let lastTime = 0;
 
-    const mm = gsap.matchMedia();
+    function draw() {
+      track.style.transform = `translate3d(${-position * stride}px, 0, 0)`;
+    }
 
-    mm.add('all', () => {
-      const section = sectionRef.current;
-      const track = trackRef.current;
-      if (!section || !track) return;
+    function measure() {
+      const [first, second] = track.children;
+      stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      position = target.current;
+      draw();
+    }
 
-      // Horizontal distance the track must travel so the last card ends flush.
-      const getDistance = () =>
-        Math.max(0, track.scrollWidth - (track.parentElement?.clientWidth || window.innerWidth));
+    function animate(now) {
+      const delta = target.current - position;
+      // Keep gliding even when a single swipe crosses multiple cards.
+      if (Math.abs(delta) * stride < 0.25) {
+        position = target.current;
+        frame = 0;
+      } else {
+        position += delta * (1 - Math.exp(-Math.max(0, now - lastTime) / 68));
+        lastTime = now;
+        frame = requestAnimationFrame(animate);
+      }
+      draw();
+    }
 
-      const isMobile = window.innerWidth < 768;
+    function schedule() {
+      if (frame || position === target.current) return;
+      lastTime = performance.now();
+      frame = requestAnimationFrame(animate);
+    }
 
-      // Extra pinned scroll room held at the end (after the track finishes
-      // moving) so the last card stays fully visible and readable instead of
-      // the section releasing into the next one the instant it arrives. On
-      // MOBILE this is ZERO - the moment the last certificate is flush, the pin
-      // releases and the next scroll moves into the following section, so there
-      // is no dead scroll at the end.
-      const HOLD = isMobile ? 0 : 300;
-      const LEAD = isMobile ? 150 : 300;
-
-      // Grow the section tall enough that the sticky pane stays pinned for the
-      // leading hold, the entire horizontal travel, and the trailing hold.
-      const sizeSection = () => {
-        section.style.height = `${window.innerHeight + LEAD + getDistance() + HOLD}px`;
-      };
-      sizeSection();
-
-      // Ensure the rail always starts parked on the first card.
-      gsap.set(track, { x: 0 });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${LEAD + getDistance() + HOLD}`,
-          scrub: 1,
-          invalidateOnRefresh: true,
-          onRefreshInit: sizeSection,
-        },
-      });
-
-      tl.to({}, { duration: LEAD }) // lead-in - plain vertical scroll first
-        .to(track, { x: () => -getDistance(), ease: 'none', duration: () => getDistance() || 1 }) // smooth 1:1 horizontal scroll pacing
-        .to({}, { duration: HOLD }); // hold - track stays parked at its final x
-
-      return () => {
-        section.style.height = '';
-        tl.scrollTrigger && tl.scrollTrigger.kill();
-        tl.kill();
-        gsap.set(track, { clearProps: 'transform' });
-      };
-    });
-
-    return () => mm.revert();
-  }, { scope: sectionRef, dependencies: [prefersReduced] });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    requestDraw.current = schedule;
+    return () => {
+      requestDraw.current = null;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      track.style.transform = '';
+    };
+  }, [prefersReduced]);
 
   return (
     <section
       ref={sectionRef}
       id="certificates"
+      data-card-count={prefersReduced ? undefined : CERTIFICATES.length}
       aria-label="Certifications"
       className="relative w-full bg-bg-light dark:bg-bg-dark"
     >
@@ -249,11 +227,10 @@ const Certificates = () => {
           rail animation runs on mobile and desktop alike. Reduced motion:
           static pane, no pin. */}
       <div
-        ref={stickyRef}
         className={
           prefersReduced
             ? "static py-16 md:py-24 flex flex-col justify-center"
-            : "sticky top-0 h-[100dvh] md:h-screen overflow-hidden flex flex-col justify-center"
+            : "sticky top-0 min-h-[100svh] pb-20 overflow-hidden flex flex-col justify-center"
         }
       >
         <SectionCorners section="certificates" />
@@ -270,7 +247,7 @@ const Certificates = () => {
           </p>
         </div>
 
-        {/* Track - horizontal rail on all viewports, driven by GSAP as you
+        {/* Track - horizontal rail on all viewports, driven by card progress as you
             scroll. Reduced motion: a plain, natively horizontally-scrollable
             row (no GSAP translate). */}
         <div
@@ -278,7 +255,7 @@ const Certificates = () => {
           className={
             prefersReduced
               ? "flex flex-row gap-6 px-4 md:px-8 lg:px-12 overflow-x-auto max-w-full"
-              : "flex flex-row gap-6 px-4 md:px-8 lg:px-12 w-max will-change-transform"
+              : "flex flex-row gap-6 px-[max(10vw,calc(50vw_-_170px))] w-max will-change-transform"
           }
         >
           {CERTIFICATES.map((cert) => (
@@ -286,6 +263,8 @@ const Certificates = () => {
           ))}
         </div>
       </div>
+
+      {!prefersReduced && <div aria-hidden="true" style={{ height: (CERTIFICATES.length - 1) * CARD_STEP }} />}
 
       {/* Image Modal */}
       {selectedImage && (

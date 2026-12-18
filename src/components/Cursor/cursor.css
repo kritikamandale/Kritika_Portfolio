@@ -1,0 +1,63 @@
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html,
+  :is(img, a[href], button, [role="button"], [data-hover], .cursor-pointer, summary):not(:disabled, .cursor-grab, .cursor-not-allowed) {
+    cursor: url('/cursor-arrow.svg') 3 3, default;
+  }
+
+  input, textarea, select, [contenteditable], button:disabled { cursor: auto; }
+}
+
+.cursor-sparkles {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 10000;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cursor-sparkles span,
+.cursor-halo {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  translate: -50% -50%;
+}
+
+.cursor-sparkles .star,
+.cursor-halo::before,
+.cursor-halo::after {
+  background: var(--warm-gold);
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+
+.cursor-sparkles .star:nth-child(3n) { background: var(--brick-red); }
+.cursor-sparkles .star:nth-child(3n + 1) { background: #e88b59; }
+
+.cursor-sparkles .ripple {
+  border: 1.5px solid var(--brick-red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--warm-gold);
+}
+
+.cursor-halo::before,
+.cursor-halo::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: -11px;
+  left: -7px;
+  animation: cursor-twinkle 1.3s ease-in-out infinite alternate;
+}
+
+.cursor-halo::after {
+  background: var(--brick-red);
+  top: -15px;
+  left: 17px;
+  animation-delay: -1.3s;
+}
+
+@keyframes cursor-twinkle {
+  from { transform: scale(.4); opacity: .4; }
+  to { transform: translateY(-3px) rotate(90deg); opacity: 1; }
+}

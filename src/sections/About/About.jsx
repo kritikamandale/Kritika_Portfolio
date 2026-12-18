@@ -48,7 +48,7 @@ const StatBlock = ({ num, label, subtitle, hint, icon: Icon, iconBg, iconColor, 
         type="button"
         onClick={onClick}
         className={`${cardClasses} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange`}
-        aria-label={`${label} — ${subtitle}. Click for details`}
+        aria-label={`${label}. ${subtitle}. Click for details`}
       >
         {content}
       </button>
@@ -135,7 +135,7 @@ const CARDS = [
   {
     icon: Layers,
     title: 'End-to-end ownership',
-    desc: 'I take projects from initial idea to working app — building predictive ML models, FastAPI backends, and clean user interfaces.',
+    desc: 'I take projects from the initial idea to a working app. I build predictive ML models, FastAPI backends, and clean user interfaces.',
     iconBg: 'bg-brand-slate/10',
     iconColor: 'text-brand-slate dark:text-text-dark-primary',
   },
@@ -185,7 +185,7 @@ const About = () => {
               </div>
 
               <p className="text-sm sm:text-base text-text-secondary dark:text-text-dark-secondary leading-relaxed">
-                Hi, I&apos;m Kritika Mandale. I build AI-powered applications across machine learning, computer vision, NLP, and full-stack development — taking ideas from data and ML models to FastAPI backends and user-friendly interfaces.
+                Hi, I&apos;m Kritika Mandale. I build AI-powered applications across machine learning, computer vision, NLP, and full-stack development. I turn data and ML models into working apps with FastAPI backends and user-friendly interfaces.
               </p>
 
               <div className="flex flex-wrap gap-2 mt-1">

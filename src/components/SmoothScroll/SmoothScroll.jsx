@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ReactLenis, useLenis } from 'lenis/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import { cardGestures } from '../../hooks/useCardScroll';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -59,6 +60,11 @@ const LenisGsapBridge = () => {
     if (!lenis) return;
 
     lenis.on('scroll', ScrollTrigger.update);
+    // Stop any remaining wheel momentum before native hash navigation.
+    const stopForAnchor = event => {
+      if (event.target.closest('a[href^="#"]')) lenis.reset();
+    };
+    document.addEventListener('click', stopForAnchor);
 
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -71,6 +77,7 @@ const LenisGsapBridge = () => {
 
     return () => {
       lenis.off('scroll', ScrollTrigger.update);
+      document.removeEventListener('click', stopForAnchor);
       gsap.ticker.remove(raf);
     };
   }, [lenis]);
@@ -79,8 +86,11 @@ const LenisGsapBridge = () => {
 };
 
 const SmoothScroll = ({ children }) => {
+  const root = useRef(null);
+  const handleGesture = useMemo(() => cardGestures(), []);
   return (
     <ReactLenis
+      ref={root}
       root
       // autoRaf disabled: Lenis is driven from gsap.ticker in LenisGsapBridge
       // so GSAP and Lenis share one animation loop (no two-RAF jitter).
@@ -88,10 +98,12 @@ const SmoothScroll = ({ children }) => {
       // normalises the wheel - this is what makes the scrub/snap timelines
       // behave identically on mobile and desktop.
       options={{
-        lerp: 0.12,
+        virtualScroll: data => handleGesture(root.current?.lenis, data),
+        lerp: 0.098,
         smoothWheel: true,
-        wheelMultiplier: 0.45,
-        touchMultiplier: 0.7,
+        wheelMultiplier: 0.97,
+        touchMultiplier: 0.97,
+        syncTouchLerp: 0.0875,
         syncTouch: true,
         autoRaf: false,
       }}

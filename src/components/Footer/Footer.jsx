@@ -1,4 +1,5 @@
 import React from 'react';
+import { socialProfiles } from '../../socialProfiles';
 
 const StarIcon = () => (
   <svg viewBox="0 0 100 100" className="absolute top-2.5 left-2.5 hidden md:block md:w-[300px] md:h-[300px] text-brand-yellow z-[1]" fill="currentColor">
@@ -36,7 +37,7 @@ const AsteriskLogo = () => (
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-footer-bg pt-6 px-4 pb-[calc(200px+env(safe-area-inset-bottom))] md:pt-5 md:pb-4 md:px-20 border-t border-divider-light dark:border-divider-dark relative overflow-hidden font-sans text-footer-text box-border">
+    <footer id="footer" className="w-full bg-footer-bg pt-6 px-4 pb-[calc(210px+env(safe-area-inset-bottom))] md:pt-5 md:px-20 border-t border-divider-light dark:border-divider-dark relative overflow-hidden font-sans text-footer-text box-border">
       <StarIcon />
       <BlobIcon />
 
@@ -67,11 +68,11 @@ const Footer = () => {
               </div>
             </div>
             <div className="footer-social flex flex-wrap justify-center gap-x-4 max-w-[280px] md:max-w-none md:flex-col md:gap-1.5 md:justify-start">
-              <a href="https://github.com/kritikamandale" target="_blank" rel="noopener noreferrer" className="text-footer-text text-sm font-medium opacity-85 leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow uppercase underline underline-offset-4 p-3 -m-3 inline-block min-h-[44px] min-w-[44px]">GITHUB</a>
-              <a href="https://linkedin.com/in/kritikamandale" target="_blank" rel="noopener noreferrer" className="text-footer-text text-sm font-medium opacity-85 leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow uppercase underline underline-offset-4 p-3 -m-3 inline-block min-h-[44px] min-w-[44px]">LINKEDIN</a>
-              <a href="https://twitter.com/kritikamandale" target="_blank" rel="noopener noreferrer" className="text-footer-text text-sm font-medium opacity-85 leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow uppercase underline underline-offset-4 p-3 -m-3 inline-block min-h-[44px] min-w-[44px]">TWITTER</a>
-              <a href="https://t.me/Kritikalog" target="_blank" rel="noopener noreferrer" className="text-footer-text text-sm font-medium opacity-85 leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow uppercase underline underline-offset-4 p-3 -m-3 inline-block min-h-[44px] min-w-[44px]">TELEGRAM</a>
-              <a href="https://hashnode.com/@kritikam" target="_blank" rel="noopener noreferrer" className="text-footer-text text-sm font-medium opacity-85 leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow uppercase underline underline-offset-4 p-3 -m-3 inline-block min-h-[44px] min-w-[44px]">HASHNODE</a>
+              {socialProfiles.map(({ label, href }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="text-footer-text text-sm font-medium opacity-85 leading-snug transition-all duration-250 hover:opacity-100 hover:text-brand-yellow uppercase underline underline-offset-4 p-3 -m-3 inline-block min-h-[44px] min-w-[44px]">
+                  {label === 'X (Twitter)' ? 'Twitter' : label}
+                </a>
+              ))}
             </div>
           </div>
         </div>

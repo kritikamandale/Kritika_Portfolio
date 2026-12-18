@@ -1,596 +1,284 @@
 'use client';
-// src/components/Navbar/PixelPanda.jsx
-// ============================================================
-// PIXEL PANDA - a small code-generated pixel-art companion that
-// lives on the navbar. No image assets: the sprite is drawn to
-// a <canvas> each frame from the data in pixelPandaSprite.js.
-//
-// Behaviour is a simple state machine, not a fixed loop:
-//   IDLE   -> occasional blink (3-5s), rare bounce (20-40s),
-//             and a randomized timer (15-30s) that triggers WALK.
-//   WALK   -> picks a random spot along the navbar, steps toward
-//             it every ~175ms (discrete moves, no CSS transition),
-//             alternating the 2-frame leg cycle, then returns to IDLE.
-//   DRAG   -> user can click/touch and grab the panda, dragging it
-//             anywhere across the screen viewport. Portaled to
-//             document.body while floating to prevent parent transform/opacity clipping.
-//   RETURN -> 5s after drop, panda automatically steps across the screen
-//             back to its home spot on the navbar.
-// ============================================================
 
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
+import { useLayoutEffect, useRef } from 'react';
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
-import { FRAMES, GRID_COLS, GRID_ROWS, COLORS } from './pixelPandaSprite';
+import { GRID_COLS, GRID_ROWS } from './pixelPandaSprite';
+import { drawPanda, HEIGHT, PAD, WIDTH } from './pandaActivities';
 
-const CELL = 3.6; // CSS px per sprite pixel (~58px width x ~65px height)
-const SPRITE_W = GRID_COLS * CELL;
-const SPRITE_H = GRID_ROWS * CELL;
-const EDGE_MARGIN = 6; // keep this clear of the navbar's edges while walking
-const STEP_PX = 5; // px moved per walk tick
-const STEP_MS = 175; // ms per walk tick
+const CELL = 3.6;
+const W = GRID_COLS * CELL;
+const H = GRID_ROWS * CELL;
+const messages = {
+  hero: 'Hi! Welcome ♡',
+  about: 'Meet Kritika!',
+  projects: 'Tiny paws, big builds!',
+  experience: 'Off to work!',
+  github: 'One more commit!',
+  stack: 'Look, no hands!',
+  achievements: 'We did it!',
+  certificates: 'Class dismissed!',
+  contact: 'Mail time!',
+  sent: 'Message sent! ♡',
+  footer: 'Bye for now! ♡',
+};
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-const MESSAGES = [
-  "Hi! I'm Panda, your portfolio pet 🐼",
-  "Check out Kritika's projects below! ↓ ✨",
-  "Resume's right up there! ↗ 📄",
-  "Waving hi to you! 👋",
-  "Nom nom 🎋",
-  "Drag me around anytime! 🐾",
-];
+export default function PixelPanda({ active, visible, rail }) {
+  const syncSection = useRef(null);
+  const anchor = useRef(null);
+  const button = useRef(null);
+  const canvas = useRef(null);
+  const bubble = useRef(null);
+  const reduced = usePrefersReducedMotion();
 
-const emptySubscribe = () => () => {};
-function useMounted() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-}
+  useLayoutEffect(() => {
+    const list = rail.current;
+    const pet = button.current;
+    const message = bubble.current;
+    const ctx = canvas.current.getContext('2d');
+    if (!ctx) return;
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let section = '';
+    let scene = '';
+    let tick = 0;
+    let idleSince = performance.now();
+    let celebratingUntil = 0;
+    let hideAt = 0;
+    let pointer = null;
+    let droppedUntil = 0;
+    let x = 0;
+    let y = 0;
+    let home = 0;
+    let homeY = 0;
+    let floor, origin;
+    let jumpId = 0;
+    let measureId = 0;
+    let lastDrawing = '';
 
-function drawFrame(ctx, frameKey, dpr) {
-  const grid = FRAMES[frameKey];
-  if (!grid || !ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, SPRITE_W, SPRITE_H);
-  ctx.imageSmoothingEnabled = false;
-  for (let y = 0; y < GRID_ROWS; y++) {
-    const row = grid[y];
-    if (!row) continue;
-    for (let x = 0; x < GRID_COLS; x++) {
-      const code = row[x];
-      if (code === '.') continue;
-      ctx.fillStyle = COLORS[code];
-      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+    function place(scale = 1) {
+      pet.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 / scale}, ${scale})`;
+      const center = origin + x + W / 2;
+      if (!message.hidden) {
+        const half = message.offsetWidth / 2 + 6;
+        message.style.marginLeft = `${clamp(center, half, innerWidth - half) - center}px`;
+      }
     }
-  }
-}
 
-const PixelPanda = () => {
-  const prefersReduced = usePrefersReducedMotion();
-  const mounted = useMounted();
-  const [isFloatingState, setIsFloatingState] = useState(false);
-  const [isSleepingState, setIsSleepingState] = useState(false);
+    function say(text, duration = 2400) {
+      message.textContent = text;
+      message.hidden = false;
+      hideAt = performance.now() + duration;
+      place();
+    }
 
-  const wrapperRef = useRef(null); // spans the full navbar width
-  const positionRef = useRef(null); // gets translateX + scaleX or fixed positioning
-  const bounceRef = useRef(null);
-  const bubbleRef = useRef(null);
-  const canvasRef = useRef(null);
-  const ctxRef = useRef(null);
-  const dprRef = useRef(1);
+    function paint(now, walking = false) {
+      const activity = now < celebratingUntil ? 'sent' : section;
+      const sleeping = !pointer && !droppedUntil && now - idleSince >= 20000;
+      if (activity !== scene) {
+        scene = activity;
+        tick = 0;
+        pet.dataset.activity = scene;
+        pet.setAttribute('aria-label', 'Pixel panda: ' + messages[scene] + ' Click for a message or drag to play.');
+        message.hidden = true;
+        if (scene === 'sent') say(messages.sent, 3000);
+        if (scene === 'hero' && window.__preloaderDone) say(messages.hero);
+        if (scene === 'footer') say(messages.footer);
+      }
+      if (sleeping && !message.hidden && message.textContent !== 'Z z z') message.hidden = true;
+      if (sleeping && message.hidden) say('Z z z', Infinity);
+      if (now >= hideAt || (!sleeping && hideAt === Infinity)) message.hidden = true;
+      let frame = 'idle';
+      if (sleeping) frame = 'sleep';
+      else if (walking) frame = tick % 4 < 2 ? 'walkA' : 'walkB';
+      else if (!reduced && tick % 38 === 35) frame = 'blink';
+      const phase = reduced || sleeping ? 0 : tick;
+      const drawing = `${scene}:${frame}:${phase}`;
+      if (drawing !== lastDrawing) {
+        drawPanda(ctx, scene, phase, frame, reduced);
+        lastDrawing = drawing;
+      }
+    }
 
-  const [bubbleOpen, setBubbleOpen] = useState(false);
-  const messageIndexRef = useRef(-1);
-  const [message, setMessage] = useState(MESSAGES[0]);
+    function jump() {
+      cancelAnimationFrame(jumpId);
+      const fromX = x;
+      const fromY = y;
+      const start = performance.now();
+      const distance = Math.abs(home - x);
+      const duration = 520 + Math.min(220, distance * 0.35);
+      const height = Math.min(105, 60 + distance * 0.12, innerHeight * 0.2);
 
-  const posX = useRef(20);
-  const facing = useRef(1); // 1 = facing right, -1 = facing left
-  const walking = useRef(false);
-  const currentFrame = useRef('idle');
+      function animate(now) {
+        const t = clamp((now - start) / duration, 0, 1);
+        // A brief crouch, a parabolic flight, then a soft landing.
+        const flight = clamp((t - 0.12) / 0.7, 0, 1);
+        x = fromX + (home - fromX) * flight;
+        y = fromY + (homeY - fromY) * flight - 4 * height * flight * (1 - flight);
+        let scale = 1;
+        if (t < 0.12) scale -= 0.14 * Math.sin(Math.PI * t / 0.12);
+        if (t > 0.82) scale -= 0.17 * Math.sin(Math.PI * (t - 0.82) / 0.18);
+        place(scale);
+        jumpId = t < 1 ? requestAnimationFrame(animate) : 0;
+      }
+      jumpId = requestAnimationFrame(animate);
+    }
 
-  // Interactive drag & drop & sleep state
-  const isPlaced = useRef(false);
-  const isDragging = useRef(false);
-  const isReturning = useRef(false);
-  const isSleepingRef = useRef(false);
-  const dragPos = useRef({ x: 0, y: 0 });
-  const dragOffset = useRef({ x: 0, y: 0 });
-  const hasMovedRef = useRef(false);
+    function measure(reveal = false) {
+      const bounds = anchor.current.getBoundingClientRect();
+      origin = bounds.left;
+      floor = bounds.bottom;
+      const link = list.querySelector('[aria-current]');
+      if (!link) return;
+      const next = list.dataset.section;
+      const changed = next !== section;
+      const first = !section;
+      section = next;
 
-  const timers = useRef({});
-
-  const setFrame = useCallback((key) => {
-    currentFrame.current = key;
-    if (!ctxRef.current) return;
-    drawFrame(ctxRef.current, key, dprRef.current);
-  }, []);
-
-  const applyTransform = useCallback(() => {
-    if (positionRef.current) {
-      if (isPlaced.current || isDragging.current || isReturning.current) {
-        positionRef.current.style.position = 'fixed';
-        positionRef.current.style.left = `${dragPos.current.x}px`;
-        positionRef.current.style.top = `${dragPos.current.y}px`;
-        positionRef.current.style.bottom = 'auto';
-        positionRef.current.style.zIndex = '99999';
-        positionRef.current.style.transform = `scaleX(${facing.current})`;
+      if (section === 'hero' && list.style.visibility === 'hidden') {
+        home = Math.max(30, innerWidth * 0.18 - W / 2) - origin;
+        homeY = innerHeight - floor - 18;
+        list.scrollLeft = 0;
       } else {
-        positionRef.current.style.position = 'absolute';
-        positionRef.current.style.left = '0px';
-        positionRef.current.style.top = 'auto';
-        positionRef.current.style.bottom = '0px';
-        positionRef.current.style.zIndex = 'auto';
-        positionRef.current.style.transform = `translateX(${posX.current}px) scaleX(${facing.current})`;
-      }
-    }
-    if (bubbleRef.current) {
-      bubbleRef.current.style.transform = `translateX(-50%) scaleX(${facing.current})`;
-    }
-  }, []);
-
-  const clampX = useCallback((x) => {
-    const maxW = wrapperRef.current?.clientWidth || SPRITE_W + EDGE_MARGIN * 2;
-    const max = Math.max(EDGE_MARGIN, maxW - SPRITE_W - EDGE_MARGIN);
-    return Math.min(max, Math.max(EDGE_MARGIN, x));
-  }, []);
-
-  const stopWalking = useCallback(() => {
-    clearInterval(timers.current.walk);
-    walking.current = false;
-    setFrame('idle');
-  }, [setFrame]);
-
-  const showBubbleText = useCallback((txt, duration = 3000) => {
-    stopWalking();
-    clearTimeout(timers.current.bubbleHide);
-    setMessage(txt);
-    setBubbleOpen(true);
-    timers.current.bubbleHide = setTimeout(() => setBubbleOpen(false), duration);
-  }, [stopWalking]);
-
-  const showBubble = useCallback(() => {
-    stopWalking();
-    clearTimeout(timers.current.bubbleHide);
-    messageIndexRef.current = (messageIndexRef.current + 1) % MESSAGES.length;
-    setMessage(MESSAGES[messageIndexRef.current]);
-    setBubbleOpen(true);
-    timers.current.bubbleHide = setTimeout(() => setBubbleOpen(false), 3000);
-  }, [stopWalking]);
-
-  const startWalkRef = useRef(null);
-
-  const startWalk = useCallback(() => {
-    if (isPlaced.current || isDragging.current || isReturning.current || isSleepingRef.current) return;
-    const maxW = wrapperRef.current?.clientWidth || SPRITE_W + EDGE_MARGIN * 2;
-    const max = Math.max(EDGE_MARGIN, maxW - SPRITE_W - EDGE_MARGIN);
-
-    let target = EDGE_MARGIN + Math.random() * (max - EDGE_MARGIN);
-    let attempts = 0;
-    while (Math.abs(target - posX.current) < 40 && attempts < 10) {
-      target = EDGE_MARGIN + Math.random() * (max - EDGE_MARGIN);
-      attempts++;
-    }
-
-    walking.current = true;
-    facing.current = target > posX.current ? 1 : -1;
-    let toggle = false;
-
-    clearInterval(timers.current.walk);
-    timers.current.walk = setInterval(() => {
-      if (isPlaced.current || isDragging.current || isReturning.current || isSleepingRef.current) {
-        stopWalking();
-        return;
-      }
-      const dir = target > posX.current ? 1 : -1;
-      posX.current = clampX(posX.current + dir * STEP_PX);
-      applyTransform();
-
-      const arrived = (dir === 1 && posX.current >= target) || (dir === -1 && posX.current <= target);
-      if (arrived) {
-        clearInterval(timers.current.walk);
-        walking.current = false;
-        if (!isSleepingRef.current && !isDragging.current && !isPlaced.current && !isReturning.current) {
-          startWalkRef.current?.(); // Continuously walk to next destination!
+        let box = link.getBoundingClientRect();
+        // Keep the active label in the rail without scrolling the document.
+        if ((changed || reveal) && (box.left < origin + 10 || box.right > bounds.right - 10)) {
+          list.scrollLeft += box.left + box.width / 2 - origin - bounds.width / 2;
+          box = link.getBoundingClientRect();
         }
-        return;
-      }
-      toggle = !toggle;
-      setFrame(toggle ? 'walkA' : 'walkB');
-    }, STEP_MS);
-  }, [applyTransform, clampX, setFrame, stopWalking]);
-
-  useEffect(() => {
-    startWalkRef.current = startWalk;
-  }, [startWalk]);
-
-  // Walk back to navbar rapidly after being placed somewhere
-  const startReturnWalk = useCallback(() => {
-    if (isDragging.current || (!isPlaced.current && !isReturning.current)) return;
-
-    isReturning.current = true;
-    showBubbleText("Walking back home! 🐾", 2000);
-
-    clearInterval(timers.current.returnWalk);
-    let toggle = false;
-
-    timers.current.returnWalk = setInterval(() => {
-      if (!wrapperRef.current || !positionRef.current) {
-        clearInterval(timers.current.returnWalk);
-        return;
+        home = clamp(box.left + box.width / 2 - origin - W / 2, 0, bounds.width - W);
+        homeY = 0;
       }
 
-      const wrapperRect = wrapperRef.current.getBoundingClientRect();
-      const targetX = wrapperRect.left + posX.current;
-      const targetY = wrapperRect.bottom - SPRITE_H;
+      if (changed) {
+        idleSince = performance.now();
+        if (section !== 'contact') celebratingUntil = 0;
+        if (!pointer) droppedUntil = 0;
+        paint(idleSince);
+      }
+      if (pointer || droppedUntil) return;
+      if (changed && !first && !reduced && section !== 'hero') {
+        jump();
+      } else if (!jumpId || section === 'hero') {
+        cancelAnimationFrame(jumpId);
+        jumpId = 0;
+        x = home;
+        y = homeY;
+        place();
+      }
+    }
 
-      const currentX = dragPos.current.x;
-      const currentY = dragPos.current.y;
+    function scheduleMeasure(event) {
+      cancelAnimationFrame(measureId);
+      measureId = requestAnimationFrame(() => measure(event.target !== list));
+    }
 
-      const dx = targetX - currentX;
-      const dy = targetY - currentY;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist < 10) {
-        // Reached navbar home
-        clearInterval(timers.current.returnWalk);
-        isReturning.current = false;
-        isPlaced.current = false;
-        setIsFloatingState(false);
-        applyTransform();
-
-        if (isSleepingRef.current) {
-          setFrame('sleep');
+    function step() {
+      const now = performance.now();
+      if (document.hidden || pointer) return;
+      let walking = false;
+      if (droppedUntil && now >= droppedUntil) {
+        const dx = home - x;
+        const dy = homeY - y;
+        const distance = Math.hypot(dx, dy);
+        if (distance <= 16 || reduced) {
+          droppedUntil = 0;
+          measure();
         } else {
-          setFrame('idle');
-          showBubbleText("Home sweet home! 🐼", 2000);
-          startWalk(); // Resume continuous walking when back home
+          x += dx * 16 / distance;
+          y += dy * 16 / distance;
+          walking = true;
         }
-        return;
       }
+      if (walking) place();
+      if (!reduced) tick++;
+      paint(now, walking);
+    }
 
-      facing.current = dx >= 0 ? 1 : -1;
-      const step = 5; // Smooth, gentle walking speed
-      const ratio = step / dist;
-
-      dragPos.current.x = currentX + dx * ratio;
-      dragPos.current.y = currentY + dy * ratio;
-      applyTransform();
-
-      toggle = !toggle;
-      setFrame(toggle ? 'walkA' : 'walkB');
-    }, 45);
-  }, [applyTransform, setFrame, showBubbleText, startWalk]);
-
-  const scheduleReturnHome = useCallback(() => {
-    clearTimeout(timers.current.returnTimer);
-    timers.current.returnTimer = setTimeout(() => {
-      startReturnWalk();
-    }, 1500); // 1.5 seconds after drop, walks back home
-  }, [startReturnWalk]);
-
-  // 20-Second Idle Screen Detection & Sleeping logic
-  const lastMousePos = useRef({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const resetIdleTimer = () => {
-      clearTimeout(timers.current.idleTimer);
-      timers.current.idleTimer = setTimeout(() => {
-        // Screen has been completely idle for 20 seconds!
-        if (isDragging.current) return;
-
-        if (isPlaced.current || isReturning.current) {
-          startReturnWalk();
-        }
-
-        stopWalking();
-        isSleepingRef.current = true;
-        setIsSleepingState(true);
-        setFrame('sleep');
-      }, 20000); // 20 seconds idle threshold
-    };
-
-    const handleUserActivity = (e) => {
-      if (e && e.type === 'mousemove') {
-        const dx = Math.abs(e.clientX - lastMousePos.current.x);
-        const dy = Math.abs(e.clientY - lastMousePos.current.y);
-        if (dx < 15 && dy < 15) {
-          return; // Ignore micro-jitters so 20s idle sleep triggers reliably!
-        }
-        lastMousePos.current = { x: e.clientX, y: e.clientY };
+    function wake() {
+      idleSince = performance.now();
+    }
+    function down(event) {
+      if (event.button !== 0 || pointer) return;
+      wake();
+      if (jumpId) {
+        cancelAnimationFrame(jumpId);
+        jumpId = 0;
+        droppedUntil = performance.now();
       }
+      pet.setPointerCapture(event.pointerId);
+      pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y, moved: false };
+      message.hidden = true;
+    }
+    function move(event) {
+      if (event.pointerId !== pointer?.id) return;
+      const dx = event.clientX - pointer.startX;
+      const dy = event.clientY - pointer.startY;
+      if (!pointer.moved && Math.hypot(dx, dy) < 4) return;
+      pointer.moved = true;
+      x = clamp(pointer.x + dx, -origin, innerWidth - origin - W);
+      y = clamp(pointer.y + dy, H - floor, innerHeight - floor);
+      place();
+    }
+    function release(event) {
+      if (event.pointerId !== pointer?.id) return;
+      const moved = pointer.moved;
+      pointer = null;
+      if (moved) {
+        droppedUntil = performance.now() + 1500;
+        say('Wheee! ♡', 1400);
+      } else say(messages[scene]);
+    }
 
-      if (isSleepingRef.current) {
-        isSleepingRef.current = false;
-        setIsSleepingState(false);
-        setFrame('idle');
-        showBubbleText("Yawn... I'm awake! 🐾", 2000);
-        startWalk(); // Resume continuous walking on wake-up!
-      }
+    syncSection.current = () => measure(true);
+    const timer = setInterval(step, 100);
+    const observer = new ResizeObserver(scheduleMeasure);
+    observer.observe(document.body);
+    observer.observe(anchor.current);
+    window.addEventListener('resize', scheduleMeasure, options);
+    list.addEventListener('scroll', scheduleMeasure, options);
+    for (const event of ['scroll', 'pointermove', 'keydown', 'pointerdown']) {
+      window.addEventListener(event, wake, options);
+    }
+    window.addEventListener('preloader-exit', () => {
+      if (section === 'hero') say(messages.hero, 3400);
+    }, options);
+    window.addEventListener('portfolio-contact-sent', () => {
+      wake();
+      celebratingUntil = performance.now() + 4200;
+      paint(performance.now());
+    }, options);
+    pet.addEventListener('pointerdown', down, options);
+    pet.addEventListener('pointermove', move, options);
+    pet.addEventListener('lostpointercapture', release, options);
+    pet.addEventListener('click', event => {
+      if (event.detail === 0) say(messages[scene]);
+    }, options);
 
-      resetIdleTimer();
-    };
-
-    resetIdleTimer();
-
-    window.addEventListener('mousemove', handleUserActivity);
-    window.addEventListener('keydown', handleUserActivity);
-    window.addEventListener('scroll', handleUserActivity);
-    window.addEventListener('touchstart', handleUserActivity);
-
-    const activeTimers = timers.current;
     return () => {
-      window.removeEventListener('mousemove', handleUserActivity);
-      window.removeEventListener('keydown', handleUserActivity);
-      window.removeEventListener('scroll', handleUserActivity);
-      window.removeEventListener('touchstart', handleUserActivity);
-      clearTimeout(activeTimers.idleTimer);
+      controller.abort();
+      observer.disconnect();
+      cancelAnimationFrame(measureId);
+      cancelAnimationFrame(jumpId);
+      syncSection.current = null;
+      clearInterval(timer);
     };
-  }, [setFrame, showBubbleText, startReturnWalk, startWalk, stopWalking]);
+  }, [rail, reduced]);
 
-  const handlePointerDown = useCallback((e) => {
-    if (e.button && e.button !== 0) return;
-
-    if (isSleepingRef.current) {
-      isSleepingRef.current = false;
-      setIsSleepingState(false);
-    }
-
-    stopWalking();
-    clearInterval(timers.current.returnWalk);
-    clearTimeout(timers.current.returnTimer);
-    isReturning.current = false;
-
-    const rect = positionRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    dragOffset.current = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    };
-
-    hasMovedRef.current = false;
-    dragPos.current = { x: rect.left, y: rect.top };
-
-    const handlePointerMove = (moveEvt) => {
-      const moveDist = Math.hypot(
-        moveEvt.clientX - (dragPos.current.x + dragOffset.current.x),
-        moveEvt.clientY - (dragPos.current.y + dragOffset.current.y)
-      );
-
-      if (moveDist > 3) {
-        hasMovedRef.current = true;
-        isDragging.current = true;
-        isPlaced.current = true;
-
-        if (!isFloatingState) {
-          setIsFloatingState(true);
-        }
-
-        const maxW = window.innerWidth - SPRITE_W;
-        const maxH = window.innerHeight - SPRITE_H;
-        const nextX = Math.min(maxW, Math.max(0, moveEvt.clientX - dragOffset.current.x));
-        const nextY = Math.min(maxH, Math.max(0, moveEvt.clientY - dragOffset.current.y));
-
-        if (nextX > dragPos.current.x) facing.current = 1;
-        else if (nextX < dragPos.current.x) facing.current = -1;
-
-        dragPos.current = { x: nextX, y: nextY };
-        applyTransform();
-        setFrame('walkA');
-        showBubbleText("Wheee! 🐼", 1500);
-      }
-    };
-
-    const handlePointerUp = () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-
-      if (isDragging.current) {
-        isDragging.current = false;
-        setFrame('idle');
-        showBubbleText("Put me here? I'll walk home soon! 🐾", 2000);
-        scheduleReturnHome();
-      } else if (!hasMovedRef.current) {
-        showBubble();
-      }
-    };
-
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
-  }, [applyTransform, isFloatingState, scheduleReturnHome, setFrame, showBubble, showBubbleText, stopWalking]);
-
-  // Init canvas and timers
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    dprRef.current = dpr;
-    canvas.width = SPRITE_W * dpr;
-    canvas.height = SPRITE_H * dpr;
-    canvas.style.width = `${SPRITE_W}px`;
-    canvas.style.height = `${SPRITE_H}px`;
-    ctxRef.current = canvas.getContext('2d');
-    setFrame(currentFrame.current || 'idle');
-
-    if (!isPlaced.current && !isDragging.current && !isReturning.current) {
-      posX.current = clampX(EDGE_MARGIN + Math.random() * ((wrapperRef.current?.clientWidth || 200) - SPRITE_W - EDGE_MARGIN * 2));
-    }
-    applyTransform();
-
-    if (prefersReduced) return undefined;
-
-    const scheduleBlink = () => {
-      timers.current.blink = setTimeout(() => {
-        if (!walking.current && !isDragging.current && !isPlaced.current && !isReturning.current && !isSleepingRef.current) {
-          setFrame('blink');
-          timers.current.blinkClose = setTimeout(() => {
-            if (!walking.current && !isDragging.current && !isPlaced.current && !isReturning.current && !isSleepingRef.current) setFrame('idle');
-          }, 150);
-        }
-        scheduleBlink();
-      }, 3000 + Math.random() * 2000);
-    };
-
-    const scheduleBounce = () => {
-      timers.current.bounceTrigger = setTimeout(() => {
-        if (!walking.current && !isDragging.current && !isPlaced.current && !isReturning.current && !isSleepingRef.current && bounceRef.current) {
-          bounceRef.current.classList.add('animate-panda-bounce');
-          setTimeout(() => bounceRef.current?.classList.remove('animate-panda-bounce'), 420);
-        }
-        scheduleBounce();
-      }, 20000 + Math.random() * 20000);
-    };
-
-    const scheduleAction = () => {
-      timers.current.actionTrigger = setTimeout(() => {
-        if (!isDragging.current && !isPlaced.current && !isReturning.current && !isSleepingRef.current) {
-          stopWalking(); // Temporarily pause walking for action
-          const rand = Math.random();
-          if (rand < 0.25) {
-            // Wave paw to user (5.5 seconds)
-            showBubbleText("Waving hi to you! 👋", 5500);
-            setFrame('waveA');
-            timers.current.waveInterval = setInterval(() => {
-              setFrame((prev) => (prev === 'waveA' ? 'waveB' : 'waveA'));
-            }, 250);
-            setTimeout(() => {
-              clearInterval(timers.current.waveInterval);
-              setFrame('idle');
-              if (!isSleepingRef.current) startWalk();
-            }, 5500);
-          } else if (rand < 0.50) {
-            // Munch green bamboo stick (6.0 seconds)
-            showBubbleText("Nom nom 🎋", 6000);
-            setFrame('bamboo');
-            setTimeout(() => {
-              setFrame('idle');
-              if (!isSleepingRef.current) startWalk();
-            }, 6000);
-          } else if (rand < 0.75) {
-            // Suggest Projects (6 seconds)
-            showBubbleText("Check out Kritika's projects below! ↓ ✨", 6000);
-            setTimeout(() => {
-              setFrame('idle');
-              if (!isSleepingRef.current) startWalk();
-            }, 6000);
-          } else {
-            // Suggest Resume (6 seconds)
-            showBubbleText("Resume's right up there! ↗ 📄", 6000);
-            setTimeout(() => {
-              setFrame('idle');
-              if (!isSleepingRef.current) startWalk();
-            }, 6000);
-          }
-        }
-        scheduleAction();
-      }, 5000 + Math.random() * 3000);
-    };
-
-    scheduleBlink();
-    scheduleBounce();
-
-    // Cute initial self-introduction when page opens (8.0 seconds)
-    timers.current.introTimer = setTimeout(() => {
-      if (!isDragging.current && !isPlaced.current && !isReturning.current && !isSleepingRef.current) {
-        showBubbleText("Hi! I'm Panda, your portfolio pet 🐼", 8000);
-        setFrame('waveA');
-        timers.current.waveIntro = setInterval(() => {
-          setFrame((prev) => (prev === 'waveA' ? 'waveB' : 'waveA'));
-        }, 250);
-        setTimeout(() => {
-          clearInterval(timers.current.waveIntro);
-          setFrame('idle');
-          if (!isSleepingRef.current) startWalk();
-        }, 8000);
-      } else {
-        startWalk();
-      }
-    }, 400);
-
-    scheduleAction();
-
-    const onResize = () => {
-      if (!isPlaced.current) {
-        posX.current = clampX(posX.current);
-      } else {
-        dragPos.current.x = Math.min(window.innerWidth - SPRITE_W, Math.max(0, dragPos.current.x));
-        dragPos.current.y = Math.min(window.innerHeight - SPRITE_H, Math.max(0, dragPos.current.y));
-      }
-      applyTransform();
-    };
-    window.addEventListener('resize', onResize);
-
-    const activeTimers = timers.current;
-    return () => {
-      window.removeEventListener('resize', onResize);
-      Object.values(activeTimers).forEach((id) => {
-        clearTimeout(id);
-        clearInterval(id);
-      });
-    };
-  }, [clampX, applyTransform, isFloatingState, prefersReduced, setFrame, startWalk, showBubbleText, stopWalking]);
-
-  // Re-draw canvas whenever floating portal state changes
-  useEffect(() => {
-    if (mounted) {
-      setFrame(currentFrame.current || 'idle');
-      applyTransform();
-    }
-  }, [isFloatingState, mounted, setFrame, applyTransform]);
-
-  const pandaContent = (
-    <div
-      ref={positionRef}
-      className={`will-change-transform ${isFloatingState ? 'fixed z-[99999]' : 'absolute bottom-0 left-0'}`}
-    >
-      <div ref={bounceRef} className="relative">
-        <div
-          ref={bubbleRef}
-          role="status"
-          aria-live="polite"
-          className={`
-            absolute bottom-[calc(100%+8px)] left-1/2
-            whitespace-nowrap px-2.5 py-1.5
-            bg-white dark:bg-surface-dark border-2 border-text-primary dark:border-brand-yellow
-            font-mono text-[11px] font-medium text-text-primary dark:text-text-dark-primary
-            transition-opacity duration-150
-            ${(bubbleOpen || isSleepingState) ? 'opacity-100' : 'opacity-0 pointer-events-none'}
-          `}
-        >
-          {isSleepingState ? (
-            <span className="inline-flex items-center gap-1 font-bold text-accent dark:text-brand-yellow animate-pulse">
-              Z z z 💤
-            </span>
-          ) : (
-            message
-          )}
-          <span className="absolute top-full left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-white dark:bg-surface-dark border-r-2 border-b-2 border-text-primary dark:border-brand-yellow" />
-        </div>
-
-        <button
-          type="button"
-          aria-label="Pixel panda, drag to play or click for a message"
-          onPointerDown={handlePointerDown}
-          className="block pointer-events-auto cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white select-none touch-none"
-        >
-          <canvas ref={canvasRef} aria-hidden="true" style={{ imageRendering: 'pixelated', display: 'block' }} />
-        </button>
-      </div>
-    </div>
-  );
+  useLayoutEffect(() => {
+    syncSection.current?.();
+  }, [active, visible, reduced]);
 
   return (
-    <div
-      ref={wrapperRef}
-      className="absolute inset-x-0 bottom-full block pointer-events-none"
-      aria-hidden="true"
-    >
-      {mounted && isFloatingState
-        ? createPortal(pandaContent, document.body)
-        : pandaContent}
+    <div ref={anchor} className="absolute inset-x-0 bottom-full pointer-events-none">
+      <button type="button" ref={button} aria-label="Pixel panda"
+        className="absolute bottom-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        style={{ width: W, height: H, transformOrigin: 'center bottom' }}>
+        <canvas ref={canvas} aria-hidden="true" width={WIDTH} height={HEIGHT}
+          style={{ position: 'absolute', bottom: 0, left: -PAD * CELL, width: WIDTH * CELL, height: HEIGHT * CELL, imageRendering: 'pixelated', pointerEvents: 'none' }} />
+        <span ref={bubble} hidden aria-hidden="true"
+          className="absolute bottom-[calc(100%+24px)] left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap px-2.5 py-1.5 bg-white border-2 border-text-primary font-mono text-[11px] font-medium text-text-primary" />
+      </button>
     </div>
   );
-};
-
-export default PixelPanda;
+}

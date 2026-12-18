@@ -50,6 +50,12 @@ export const TwitterIcon = ({ className = 'w-5 h-5', strokeWidth = 2 }) => (
   </svg>
 );
 
+export const XIcon = ({ className = 'w-5 h-5' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <path d="M3 3h5l13 18h-5ZM3 21l7.5-8.5M14 10l6-7" />
+  </svg>
+);
+
 // Outline Telegram mark - used for social link rows (Hero, Services, Contact).
 export const TelegramIcon = ({ className = 'w-5 h-5', strokeWidth = 2 }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -61,7 +67,7 @@ export const TelegramIcon = ({ className = 'w-5 h-5', strokeWidth = 2 }) => (
 // Outline Hashnode mark - used for social link rows (Hero, Services, Contact).
 export const HashnodeIcon = ({ className = 'w-5 h-5', strokeWidth = 2 }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" transform="rotate(45 12 12)" />
     <circle cx="12" cy="12" r="4" />
   </svg>
 );

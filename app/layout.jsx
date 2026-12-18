@@ -131,7 +131,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body suppressHydrationWarning className="overflow-x-hidden">
+      <body suppressHydrationWarning>
         <SmoothScroll>
           {children}
         </SmoothScroll>
