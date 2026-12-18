@@ -154,6 +154,19 @@
   .poster-title { top: max(13%, calc(100% - min(68svh, 123vw) - 14vw)); }
 }
 
+@media (width < 768px) and (orientation: portrait) {
+  .poster-title {
+    top: max(76px, 13%);
+    font-size: min(18vw, 10svh);
+    row-gap: 0.75rem;
+  }
+  .poster-portrait { height: min(56svh, 123vw); }
+  .identity-label:nth-child(1) { left: 18%; top: 42%; }
+  .identity-label:nth-child(4) { left: 82%; top: 44%; }
+  .identity-label:nth-child(2) { top: 58%; }
+  .identity-label:nth-child(5) { top: 60%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .role-track { animation: none; }
 }
