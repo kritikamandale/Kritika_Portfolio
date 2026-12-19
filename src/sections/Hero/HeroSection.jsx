@@ -5,6 +5,7 @@ import Image from 'next/image';
 import localFont from 'next/font/local';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import portrait from '../../../public/kritika-mandale-hero-cutout.webp';
 import SectionCorners from '../../components/SectionCorners/SectionCorners';
 import IdentityLabels from './IdentityLabels';
 import { socialProfiles } from '../../socialProfiles';
@@ -39,10 +40,21 @@ export default function HeroSection() {
         scrub: true,
         invalidateOnRefresh: true,
       });
-      const refresh = () => trigger.refresh();
-      document.fonts.ready.then(() => { if (trigger.enabled) refresh(); });
-      window.addEventListener('pageshow', refresh);
-      return () => window.removeEventListener('pageshow', refresh);
+      // Only a change in the name's geometry affects the horizontal travel.
+      // Other fonts can finish loading well after the portrait has painted.
+      if (document.fonts.status === 'loading') {
+        const widths = [first.offsetWidth, last.offsetWidth];
+        document.fonts.ready.then(() => {
+          if (trigger.enabled && (first.offsetWidth !== widths[0] || last.offsetWidth !== widths[1])) {
+            trigger.refresh();
+          }
+        });
+      }
+      const onPageShow = event => {
+        if (event.persisted) trigger.refresh();
+      };
+      window.addEventListener('pageshow', onPageShow);
+      return () => window.removeEventListener('pageshow', onPageShow);
     });
     return () => media.revert();
   }, []);
@@ -72,9 +84,7 @@ export default function HeroSection() {
         {/* CSS sets height in svh/vw. Convert to width using the 907:1297 aspect ratio. */}
         <Image
           className="poster-portrait"
-          src="/kritika-mandale-hero-cutout.webp"
-          width={907}
-          height={1297}
+          src={portrait}
           sizes="(max-aspect-ratio: 11/10) min(39.17svh, 86.02vw), (max-height: 500px) min(48.95svh, calc(69.93svh - 87.42px)), 48.95svh"
           fetchPriority="high"
           alt="Kritika Mandale, AI and Full-Stack Developer"
