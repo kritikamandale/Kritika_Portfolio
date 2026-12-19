@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 import './section-corners.css';
 
@@ -24,9 +25,34 @@ const heroCorners = [...corners, ...corners.map(corner => ({ ...corner, bottom: 
 
 export default function SectionCorners({ section }) {
   const reduced = usePrefersReducedMotion();
+  const layer = useRef(null);
+  useEffect(() => {
+    if (reduced) return;
+    const graphics = layer.current.querySelectorAll('svg');
+    if (!('IntersectionObserver' in window)) {
+      graphics.forEach(svg => svg.classList.add('corner-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        target.classList.toggle('corner-visible', isIntersecting);
+        if (isIntersecting) target.unpauseAnimations?.();
+        else target.pauseAnimations?.();
+      }
+    });
+    graphics.forEach(svg => observer.observe(svg));
+    return () => {
+      observer.disconnect();
+      graphics.forEach(svg => {
+        svg.classList.remove('corner-visible');
+        svg.unpauseAnimations?.();
+      });
+    };
+  }, [reduced]);
+
   const layout = section === 'hero' ? heroCorners : corners;
   return (
-    <div className="section-corner-layer" aria-hidden="true">
+    <div ref={layer} className="section-corner-layer" aria-hidden="true">
       {layout.map(({ side, bottom, box, wash, line, trail, x, y, radius, duration }) => {
         const pathId = section + '-curve-' + (bottom ? 'bottom-' : '') + side;
         return (

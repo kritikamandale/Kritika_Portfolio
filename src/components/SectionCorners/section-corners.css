@@ -22,7 +22,8 @@
 }
 .corner-shine { filter: drop-shadow(0 0 2px #e7a568); }
 @media (prefers-reduced-motion: no-preference) {
-  .corner-shine { animation: corner-shimmer 6s linear infinite; }
+  .corner-shine { animation: corner-shimmer 6s linear infinite paused; }
   .corner-right .corner-shine { animation-delay: -4s; }
+  .corner-visible .corner-shine { animation-play-state: running; }
   @keyframes corner-shimmer { to { stroke-dashoffset: -100; } }
 }

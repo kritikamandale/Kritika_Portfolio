@@ -34,7 +34,7 @@ const ExperienceCard = ({
       aria-hidden={isOffArc || undefined}
       onClick={() => !isOffArc && !isMiddleActive && onSelect?.(index)}
       style={{
-        top: `${topPercent}%`,
+        '--card-y': topPercent,
         opacity,
         zIndex,
         transform: `translateY(-50%) scale(${scale})`,
@@ -42,7 +42,7 @@ const ExperienceCard = ({
       }}
       className={`
         ${isOffArc ? 'pointer-events-none' : ''}
-        absolute left-0 w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] rounded-xl p-3.5 sm:p-4 md:p-5
+        orbit-card absolute left-0 w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] rounded-xl p-3.5 sm:p-4 md:p-5
         transition-[border-color,box-shadow,background-color] duration-200
         overflow-hidden
         before:content-[''] before:absolute before:top-0 before:left-0 before:bottom-0

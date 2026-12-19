@@ -1,18 +1,22 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import SectionWrapper from '../../components/SectionWrapper/SectionWrapper';
 
 const USERNAME = 'kritikamandale';
 
 const GithubContributions = () => {
+  const panel = useRef(null);
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     const fetchGithubData = async () => {
       const cacheKey = 'github_stats_cache';
-      const cached = localStorage.getItem(cacheKey);
+      let cached;
+      try { cached = localStorage.getItem(cacheKey); } catch { /* Private browsing */ }
 
       if (cached) {
         try {
@@ -30,25 +34,39 @@ const GithubContributions = () => {
       }
 
       try {
-        const r = await fetch(`https://api.github.com/users/${USERNAME}`);
+        const r = await fetch(`https://api.github.com/users/${USERNAME}`, { signal });
         if (!r.ok) throw new Error('API Error');
         const data = await r.json();
         
-        localStorage.setItem(cacheKey, JSON.stringify({
-          data,
-          timestamp: Date.now()
-        }));
+        if (signal.aborted) return;
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ data, timestamp: Date.now() }));
+        } catch { /* The profile is usable without a cache. */ }
         
         setProfile(data);
         setError(false);
       } catch {
-        setError(true);
+        if (!signal.aborted) setError(true);
       } finally {
-        setIsLoading(false);
+        if (!signal.aborted) setIsLoading(false);
       }
     };
 
-    fetchGithubData();
+    let observer;
+    if (panel.current && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting) || signal.aborted) return;
+        observer.disconnect();
+        fetchGithubData();
+      }, { rootMargin: '600px 0px' });
+      observer.observe(panel.current);
+    } else {
+      fetchGithubData();
+    }
+    return () => {
+      observer?.disconnect();
+      controller.abort();
+    };
   }, []);
 
   const stats = [
@@ -79,20 +97,22 @@ const GithubContributions = () => {
       title="GitHub Activity"
       subtitle={`@${USERNAME} - Contribution statistics`}
     >
-      <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-4 md:p-5 border border-border-light dark:border-border-dark shadow-clay dark:shadow-none flex flex-col gap-3 w-full">
+      <div ref={panel} className="bg-surface-light dark:bg-surface-dark rounded-2xl p-4 md:p-5 border border-border-light dark:border-border-dark shadow-clay dark:shadow-none flex flex-col gap-3 w-full">
 
         {/* ── Stats row ── */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {stats.map(({ label, value, sub, colorClass }) => (
             <div key={label} className={`rounded-xl p-3 flex flex-col gap-0.5 border border-border-light dark:border-border-dark shadow-clay-sm dark:shadow-none h-full ${colorClass}`}>
               <span className="text-sm font-semibold text-text-secondary dark:text-text-dark-secondary">{label}</span>
-              {isLoading ? (
-                <div className="h-7 w-20 bg-black/5 dark:bg-white/10 rounded animate-pulse my-1"></div>
-              ) : error ? (
-                <span className="text-sm font-medium text-brand-red leading-[1.1] py-2">Stats unavailable</span>
-              ) : (
-                <span className="font-heading text-2xl font-extrabold text-brand-orange leading-[1.1]">{value}</span>
-              )}
+              <div className="h-9 flex items-center">
+                {isLoading ? (
+                  <div className="h-7 w-20 bg-black/5 dark:bg-white/10 rounded animate-pulse my-1"></div>
+                ) : error ? (
+                  <span className="text-sm font-medium text-brand-red leading-[1.1] py-2">Stats unavailable</span>
+                ) : (
+                  <span className="font-heading text-2xl font-extrabold text-brand-orange leading-[1.1]">{value}</span>
+                )}
+              </div>
               <span className="text-xs text-text-muted dark:text-text-dark-muted">{sub}</span>
             </div>
           ))}

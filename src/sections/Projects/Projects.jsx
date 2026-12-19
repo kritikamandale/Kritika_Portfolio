@@ -1,4 +1,4 @@
-'use client';
+import { getImageProps } from 'next/image';
 // src/sections/Projects/Projects.jsx
 // ============================================================
 // PROJECTS SECTION - Asymmetric Bento Grid
@@ -11,6 +11,14 @@ import RevealGroup from '../../components/RevealGroup/RevealGroup';
 
 
 
+const { props: laptop } = getImageProps({
+  src: '/laptop_mockup_transparent.webp',
+  alt: '',
+  width: 1200,
+  height: 655,
+  sizes: '(min-width: 1024px) min(calc(48vw - 5.88rem), 578px), (min-width: 640px) min(calc(100vw - 5rem), 700px), calc(100vw - 4rem)',
+});
+
 const PROJECTS = [
   {
     id: 'p6',
@@ -19,6 +27,7 @@ const PROJECTS = [
     subtitle: 'DERMATOLOGIST-GRADE SKINCARE AI',
     image: '/kritika-mandale-project-skin-analysis.png',
     imagePosition: 'left top',
+    dimensions: [1897, 869],
     desc: 'AI-powered skin analysis platform personalized for Indian skin tones. Features live camera skin scanning, smart product recommendations, a dermatologist review queue, and privacy-first image processing.',
     tags: ['Next.js 14', 'FastAPI', 'TensorFlow.js', 'PostgreSQL'],
     githubUrl: 'https://github.com/kritikamandale/skin-analysis-platform',
@@ -31,6 +40,7 @@ const PROJECTS = [
     title: 'OFFROAD SEGMENTATION',
     subtitle: 'AUTONOMOUS TERRAIN SEGMENTATION',
     image: '/kritika-mandale-project-offroad-segmentation.png',
+    dimensions: [1918, 858],
     desc: 'Hackathon-winning real-time offroad terrain segmentation system. Supports photo, video, and webcam inputs with automated traversability map generation and safety scoring for autonomous navigation.',
     tags: ['PyTorch', 'SMP', 'Albumentations', 'Gemini API', 'Python'],
     githubUrl: 'https://github.com/kritikamandale/HackDaysNagpur',
@@ -43,6 +53,7 @@ const PROJECTS = [
     title: 'MILAP',
     subtitle: 'AI-POWERED SMART EVENT PLATFORM',
     image: '/kritika-mandale-project-milap.png',
+    dimensions: [1024, 465],
     desc: 'AI-powered smart event platform connecting hosts with 10,000+ verified vendors across India. Features an AI event planning assistant, automated vendor discovery filters, budget estimation tools, and guest RSVP management.',
     tags: ['Next.js 15', 'TypeScript', 'Groq AI', 'Framer Motion', 'Prisma', 'Tailwind CSS'],
     githubUrl: 'https://github.com/kritikamandale/milap',
@@ -55,6 +66,15 @@ const ProjectCard = ({ project }) => {
   const {
     title, subtitle, desc, tags, liveUrl, githubUrl, featured, image, imagePosition
   } = project;
+  const [width, height] = project.dimensions;
+  // The screen spans 44.28% of the laptop, capped at 700px.
+  const { props: screen } = getImageProps({
+    src: image.replace(/\.png$/, '.webp'),
+    alt: title,
+    width,
+    height,
+    sizes: '(min-width: 1024px) min(calc(21.25vw - 2.6rem), 256px), (min-width: 640px) min(calc(44.28vw - 2rem), 310px), calc(44.28vw - 1.8rem)',
+  });
 
   return (
     <article
@@ -85,12 +105,12 @@ const ProjectCard = ({ project }) => {
             }}
           >
             <picture className="block w-full h-full">
-              <source srcSet={image.replace(/\.(png|jpg|jpeg)$/i, '.webp')} type="image/webp" />
+              <source srcSet={screen.srcSet} sizes={screen.sizes} type="image/webp" />
               <img
                 src={image}
                 alt={`Kritika Mandale project screenshot - ${title}`}
-                width={1200}
-                height={750}
+                width={width}
+                height={height}
                 loading="lazy"
                 className="w-full h-full object-cover transition-all duration-700 group-hover:brightness-110"
                 style={{ objectPosition: imagePosition || 'center top' }}
@@ -99,13 +119,9 @@ const ProjectCard = ({ project }) => {
           </div>
 
           <img
-            src="/laptop_mockup_transparent.webp"
-            alt=""
+            {...laptop}
             aria-hidden="true"
-            width={1200}
-            height={750}
             className="relative z-10 w-full h-auto pointer-events-none drop-shadow-lg transform-gpu [backface-visibility:hidden]"
-            loading="lazy"
           />
         </div>
       </div>

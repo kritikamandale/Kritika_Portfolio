@@ -71,7 +71,6 @@ const Experience = () => {
   const runwayRef = useRef(null);
   const prefersReduced = usePrefersReducedMotion();
   const [progress, setProgress] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [pathData, setPathData] = useState({ length: 0, samples: [] });
 
   const total = EXPERIENCE.length;
@@ -85,11 +84,6 @@ const Experience = () => {
     if (prefersReduced) return;
     const clamped = Math.max(0, Math.min(1, latest));
     setProgress(clamped);
-    const nextIdx = Math.min(
-      total - 1,
-      Math.max(0, Math.round(clamped * Math.max(1, total - 1)))
-    );
-    setActiveIndex(nextIdx);
   });
 
   // Ensure GSAP ScrollTrigger sections below Experience recalculate their offsets
@@ -109,7 +103,6 @@ const Experience = () => {
       if (prefersReduced || !runwayRef.current) {
         const clampedProgress = total > 1 ? idx / (total - 1) : 0;
         setProgress(clampedProgress);
-        setActiveIndex(idx);
         return;
       }
 
@@ -142,11 +135,9 @@ const Experience = () => {
     return evalFallbackBezier(clamped);
   };
 
-  const effectiveProgress = prefersReduced
-    ? total > 1
-      ? activeIndex / (total - 1)
-      : 0
-    : progress;
+  // Reduced-motion navigation selects discrete positions on the same timeline.
+  const activeIndex = Math.round(progress * Math.max(0, total - 1));
+  const effectiveProgress = prefersReduced ? activeIndex / Math.max(1, total - 1) : progress;
   const stageProgress = effectiveProgress * Math.max(1, total - 1);
 
   // Compute synchronized orbital coordinates & opacity for every experience
@@ -185,6 +176,7 @@ const Experience = () => {
       <div className="flex items-stretch gap-0 w-full h-[500px] sm:h-[520px] md:h-[540px]">
         {/* Left: Right-bulging semicircular SVG orbital timeline */}
         <OrbitalTrack
+          reduced={prefersReduced}
           items={items}
           progress={effectiveProgress}
           activeIndex={activeIndex}
@@ -196,7 +188,7 @@ const Experience = () => {
         />
 
         {/* Right: Three synchronized experience cards (Top, Middle Active, Bottom) */}
-        <div className="relative flex-1 min-w-0 h-full pr-3 sm:pr-5">
+        <div className="relative flex-1 min-w-0 h-full pr-3 sm:pr-5 [container-type:size]">
           {items.map(({ exp, index, delta, topPercent, opacity }) => (
             <ExperienceCard
               key={exp.id}
@@ -222,19 +214,17 @@ const Experience = () => {
       alt
       headerClassName="mb-2"
     >
-      {prefersReduced ? (
-        <div className="w-full py-2">{orbitalStage}</div>
-      ) : (
-        <div
-          ref={runwayRef}
-          style={{ height: `${runwayHeightVh}vh` }}
-          className="relative w-full"
-        >
-          <div className="sticky top-14 sm:top-16 w-full pt-2 pb-4">
-            {orbitalStage}
-          </div>
+      {/* Keep the same containing block through hydration. The media query
+          disables sticky positioning before the motion hook reads the OS setting. */}
+      <div
+        ref={runwayRef}
+        style={{ '--runway-height': `${runwayHeightVh}vh` }}
+        className="relative w-full motion-safe:h-[var(--runway-height)]"
+      >
+        <div className="w-full py-2 motion-safe:sticky motion-safe:top-14 sm:motion-safe:top-16 motion-safe:pb-4">
+          {orbitalStage}
         </div>
-      )}
+      </div>
     </SectionWrapper>
   );
 };

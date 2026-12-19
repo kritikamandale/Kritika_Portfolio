@@ -16,6 +16,7 @@ const CERTIFICATES = [
     date: 'Issued Feb 2026',
     skills: ['Machine Learning', 'Python', '+1 skill'],
     image: '/certificates/kritika-mandale-certificate-kaggle.png',
+    dimensions: [800, 493],
   },
   {
     id: 'c2',
@@ -24,6 +25,7 @@ const CERTIFICATES = [
     date: 'Issued Mar 2025',
     skills: ['Sustainable Design'],
     image: '/certificates/kritika-mandale-certificate-nestle.png',
+    dimensions: [806, 570],
   },
   {
     id: 'c3',
@@ -32,6 +34,7 @@ const CERTIFICATES = [
     date: 'Issued Mar 2025',
     skills: ['Full-Stack Development'],
     image: '/certificates/kritika-mandale-certificate-postman.png',
+    dimensions: [806, 570],
   },
   {
     id: 'c4',
@@ -40,6 +43,7 @@ const CERTIFICATES = [
     date: 'Issued Jul 2025',
     skills: ['Data Analysis', 'Python'],
     image: '/certificates/kritika-mandale-certificate-freecodecamp.png',
+    dimensions: [1022, 687],
   },
   {
     id: 'c5',
@@ -48,6 +52,7 @@ const CERTIFICATES = [
     date: 'Issued Mar 2025',
     skills: ['Cloud Computing'],
     image: '/certificates/kritika-mandale-certificate-google-cloud.png',
+    dimensions: [480, 347],
   },
   {
     id: 'c6',
@@ -56,6 +61,7 @@ const CERTIFICATES = [
     date: 'Issued Jun 2026',
     skills: ['Artificial Intelligence (AI)', 'Full-Stack Development', '+1 skill'],
     image: '/certificates/kritika-mandale-certificate-claude-code.png',
+    dimensions: [1287, 994],
   },
 ];
 
@@ -77,15 +83,16 @@ const CertCard = ({ cert, onOpen }) => (
     <button
       type="button"
       className="relative mb-4 h-40 w-full block overflow-hidden rounded-lg cursor-pointer border border-border-light dark:border-border-dark bg-white dark:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-      onClick={() => onOpen(cert.image)}
+      onClick={() => onOpen(cert)}
       aria-label={`View full certificate for ${cert.title} from ${cert.issuer}`}
       title="Click to view full certificate"
     >
       <Image
-        src={cert.image}
+        src={cert.image.replace(/\.png$/, '.webp')}
+        loading="lazy"
         alt={`Kritika Mandale's ${cert.title} Certificate from ${cert.issuer}`}
         fill
-        sizes="(max-width: 768px) 90vw, 360px"
+        sizes="min(calc(80vw - 2.5rem), calc(340px - 2.5rem))"
         className="object-contain transition-transform duration-300 group-hover:scale-105"
       />
     </button>
@@ -133,7 +140,7 @@ const CertCard = ({ cert, onOpen }) => (
 const Certificates = () => {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedCertificate, setSelectedCertificate] = useState(null);
   const lenis = useLenis();
   const prefersReduced = usePrefersReducedMotion();
 
@@ -143,7 +150,7 @@ const Certificates = () => {
   // modal on mobile - stop Lenis explicitly (and still set overflow for the
   // wheel / scrollbar case).
   React.useEffect(() => {
-    if (selectedImage) {
+    if (selectedCertificate) {
       document.body.style.overflow = 'hidden';
       lenis?.stop();
     } else {
@@ -154,66 +161,35 @@ const Certificates = () => {
       document.body.style.overflow = 'unset';
       lenis?.start();
     };
-  }, [selectedImage, lenis]);
+  }, [selectedCertificate, lenis]);
 
-  const target = useRef(0);
-  const requestDraw = useRef(null);
+  // The page offset already includes Lenis easing. Follow it directly so
+  // the rail cannot lag behind when the sticky pane releases.
+  const stride = useRef(0);
+  const position = useRef(0);
   const renderTrack = useCallback(progress => {
-    target.current = progress ?? 0;
-    requestDraw.current?.();
+    position.current = progress ?? 0;
+    const track = trackRef.current;
+    if (!track) return;
+    track.style.transform = progress === null ? '' :
+      `translate3d(${-progress * stride.current}px, 0, 0)`;
   }, []);
-  useCardScroll(sectionRef, prefersReduced, renderTrack);
 
   React.useLayoutEffect(() => {
     const track = trackRef.current;
     if (prefersReduced || !track || track.children.length < 2) return;
-    let stride;
-    let position = target.current;
-    let frame = 0;
-    let lastTime = 0;
-
-    function draw() {
-      track.style.transform = `translate3d(${-position * stride}px, 0, 0)`;
-    }
-
+    const [first, second] = track.children;
     function measure() {
-      const [first, second] = track.children;
-      stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-      position = target.current;
-      draw();
+      stride.current = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      renderTrack(position.current);
     }
-
-    function animate(now) {
-      const delta = target.current - position;
-      // Keep gliding even when a single swipe crosses multiple cards.
-      if (Math.abs(delta) * stride < 0.25) {
-        position = target.current;
-        frame = 0;
-      } else {
-        position += delta * (1 - Math.exp(-Math.max(0, now - lastTime) / 68));
-        lastTime = now;
-        frame = requestAnimationFrame(animate);
-      }
-      draw();
-    }
-
-    function schedule() {
-      if (frame || position === target.current) return;
-      lastTime = performance.now();
-      frame = requestAnimationFrame(animate);
-    }
-
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(track);
-    requestDraw.current = schedule;
-    return () => {
-      requestDraw.current = null;
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      track.style.transform = '';
-    };
-  }, [prefersReduced]);
+    return () => observer.disconnect();
+  }, [prefersReduced, renderTrack]);
+
+  useCardScroll(sectionRef, prefersReduced, renderTrack);
 
   return (
     <section
@@ -229,8 +205,8 @@ const Certificates = () => {
       <div
         className={
           prefersReduced
-            ? "static py-16 md:py-24 flex flex-col justify-center"
-            : "sticky top-0 min-h-[100svh] pb-20 overflow-hidden flex flex-col justify-center"
+            ? "relative py-16 md:py-24 flex flex-col justify-center"
+            : "sticky motion-reduce:relative top-0 min-h-[100svh] pb-20 overflow-hidden flex flex-col justify-center"
         }
       >
         <SectionCorners section="certificates" />
@@ -259,7 +235,7 @@ const Certificates = () => {
           }
         >
           {CERTIFICATES.map((cert) => (
-            <CertCard key={cert.id} cert={cert} onOpen={setSelectedImage} />
+            <CertCard key={cert.id} cert={cert} onOpen={setSelectedCertificate} />
           ))}
         </div>
       </div>
@@ -267,22 +243,24 @@ const Certificates = () => {
       {!prefersReduced && <div aria-hidden="true" style={{ height: (CERTIFICATES.length - 1) * CARD_STEP }} />}
 
       {/* Image Modal */}
-      {selectedImage && (
+      {selectedCertificate && (
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 cursor-zoom-out transition-opacity duration-300"
-          onClick={() => setSelectedImage(null)}
+          onClick={() => setSelectedCertificate(null)}
           aria-modal="true"
           role="dialog"
         >
           <div className="relative max-w-5xl max-h-[90vh] w-full flex items-center justify-center cursor-default" onClick={(e) => e.stopPropagation()}>
             <img
-              src={selectedImage}
-              alt="Certificate Full View"
-              className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl border border-white/10"
+              src={selectedCertificate.image}
+              width={selectedCertificate.dimensions[0]}
+              height={selectedCertificate.dimensions[1]}
+              alt={`${selectedCertificate.title} certificate from ${selectedCertificate.issuer}`}
+              className="h-auto max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl border border-white/10"
             />
             <button
               className="absolute -top-4 -right-4 md:top-4 md:right-4 bg-black/60 hover:bg-black text-white w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-all border border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-              onClick={() => setSelectedImage(null)}
+              onClick={() => setSelectedCertificate(null)}
               aria-label="Close modal"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

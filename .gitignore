@@ -15,6 +15,7 @@ dist
 dist-ssr
 *.local
 .next
+.next-dev
 out
 .vercel
 

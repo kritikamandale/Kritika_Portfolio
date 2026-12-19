@@ -69,12 +69,14 @@ export default function HeroSection() {
             <span className="poster-word">Mandale</span>
           </h1>
         </div>
+        {/* CSS sets height in svh/vw. Convert to width using the 907:1297 aspect ratio. */}
         <Image
           className="poster-portrait"
           src="/kritika-mandale-hero-cutout.webp"
           width={907}
           height={1297}
-          sizes="(max-width: 600px) 90vw, 50vw"
+          sizes="(max-aspect-ratio: 11/10) min(39.17svh, 86.02vw), (max-height: 500px) min(48.95svh, calc(69.93svh - 87.42px)), 48.95svh"
+          fetchPriority="high"
           alt="Kritika Mandale, AI and Full-Stack Developer"
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}

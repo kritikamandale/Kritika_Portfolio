@@ -15,7 +15,7 @@ const fraunces = Fraunces({
   axes: ['SOFT', 'WONK', 'opsz'],
   variable: '--font-heading-next',
   display: 'swap',
-  preload: true,
+  preload: false, // Section headings use Fraunces below the hero.
 })
 
 const yesevaOne = Yeseva_One({

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ReactLenis, useLenis } from 'lenis/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
@@ -86,11 +86,9 @@ const LenisGsapBridge = () => {
 };
 
 const SmoothScroll = ({ children }) => {
-  const root = useRef(null);
   const handleGesture = useMemo(() => cardGestures(), []);
   return (
     <ReactLenis
-      ref={root}
       root
       // autoRaf disabled: Lenis is driven from gsap.ticker in LenisGsapBridge
       // so GSAP and Lenis share one animation loop (no two-RAF jitter).
@@ -98,11 +96,11 @@ const SmoothScroll = ({ children }) => {
       // normalises the wheel - this is what makes the scrub/snap timelines
       // behave identically on mobile and desktop.
       options={{
-        virtualScroll: data => handleGesture(root.current?.lenis, data),
+        virtualScroll: handleGesture,
         lerp: 0.098,
         smoothWheel: true,
-        wheelMultiplier: 0.97,
-        touchMultiplier: 0.97,
+        wheelMultiplier: 0.81,
+        touchMultiplier: 0.81,
         syncTouchLerp: 0.0875,
         syncTouch: true,
         autoRaf: false,

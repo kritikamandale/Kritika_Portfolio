@@ -60,7 +60,7 @@ Portfolio/
 │   ├── robots.js         # SEO robots.txt generation
 │   └── sitemap.js        # SEO sitemap.xml generation
 ├── src/                  # Application source code
-│   ├── components/       # Reusable UI components (InteractiveGraph, Preloader, ThemeToggle)
+│   ├── components/       # Reusable UI components (Navbar, SectionCorners, SmoothScroll)
 │   ├── sections/         # Page sections (Hero, Experience, Projects, GitHub Contributions)
 │   ├── hooks/            # Custom React hooks (useScrollReveal, etc.)
 │   ├── utils/            # Utility functions (color math, logic helpers)

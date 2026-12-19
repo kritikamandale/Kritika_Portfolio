@@ -1,5 +1,4 @@
 import React from 'react'
-import Preloader from '../src/components/Preloader/Preloader'
 import Cursor from '../src/components/Cursor/Cursor'
 import AvailabilityBanner from '../src/components/AvailabilityBanner/AvailabilityBanner'
 import Navbar from '../src/components/Navbar/Navbar'
@@ -12,7 +11,6 @@ import GithubContributions from '../src/sections/GithubContributions/GithubContr
 import Contact from '../src/sections/Contact/Contact'
 import Footer from '../src/components/Footer/Footer'
 import PageClient from '../src/components/PageClient/PageClient'
-// Client wrapper that holds ssr:false dynamic() imports (not allowed in Server Components)
 import LazySections from '../src/components/LazySections/LazySections'
 
 export default function Home() {
@@ -27,7 +25,6 @@ export default function Home() {
       <PageClient />
       <Cursor />
       <AvailabilityBanner />
-      <Preloader />
       <Navbar />
       <main id="main-content">
         <HeroSection />

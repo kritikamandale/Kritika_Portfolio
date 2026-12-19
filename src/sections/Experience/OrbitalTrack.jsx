@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { motion as Motion } from 'framer-motion';
+import { LazyMotion, domAnimation, m as Motion } from 'framer-motion';
 
 // Smooth cubic Bezier representing a vertically oriented semicircle on the left
 // that bulges TOWARDS THE RIGHT (convex toward the experience cards).
@@ -11,6 +11,15 @@ export const ORBIT_VIEWBOX_H = 640;
 
 // Active station sits at the rightmost middle apex (50% along the curve)
 export const ACTIVE_S = 0.5;
+
+function orbitPosition(point, scale = 1) {
+  return {
+    '--orbit-x': point.x * 100 / ORBIT_VIEWBOX_W,
+    '--orbit-y': point.y * 100 / ORBIT_VIEWBOX_H,
+    transform: `translate(-50%, -50%) scale(${scale})`,
+  };
+}
+
 // Consistent normalized arc-length spacing between Top (-1), Middle (0), Bottom (+1)
 export const NODE_STEP = 0.345;
 
@@ -51,6 +60,7 @@ export function getOrbitalDelta(index, stageProgress) {
  */
 const OrbitalTrack = ({
   items,
+  reduced,
   progress,
   activeIndex,
   pathLength,
@@ -176,7 +186,7 @@ const OrbitalTrack = ({
       </svg>
 
       {/* HTML Overlay: Guarantees true circles at all responsive widths */}
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0 [container-type:size]">
         {/* Active middle station subtle target ring */}
         <div
           aria-hidden="true"
@@ -191,12 +201,8 @@ const OrbitalTrack = ({
         {/* Small animated progress indicator travelling along the curve */}
         <div
           aria-hidden="true"
-          style={{
-            left: `${(indicatorPoint.x / ORBIT_VIEWBOX_W) * 100}%`,
-            top: `${(indicatorPoint.y / ORBIT_VIEWBOX_H) * 100}%`,
-            transform: 'translate(-50%, -50%)',
-          }}
-          className="absolute w-2.5 h-2.5 rounded-full bg-[#F5DE8F] border border-[#B52B1D] shadow-[0_0_8px_rgba(245,222,143,0.8)]"
+          style={orbitPosition(indicatorPoint)}
+          className="orbit-position absolute w-2.5 h-2.5 rounded-full bg-[#F5DE8F] border border-[#B52B1D] shadow-[0_0_8px_rgba(245,222,143,0.8)]"
         />
 
         {/* Circular orbital nodes */}
@@ -214,15 +220,13 @@ const OrbitalTrack = ({
               onClick={() => onSelectNode?.(index)}
               aria-label={`View ${exp.role} at ${exp.company}`}
               style={{
-                left: `${(point.x / ORBIT_VIEWBOX_W) * 100}%`,
-                top: `${(point.y / ORBIT_VIEWBOX_H) * 100}%`,
-                width: `${sizePx}px`,
-                height: `${sizePx}px`,
+                ...orbitPosition(point, sizePx / 26),
+                width: 26,
+                height: 26,
                 opacity,
-                transform: 'translate(-50%, -50%)',
               }}
               className={`
-                pointer-events-auto absolute rounded-full flex items-center justify-center
+                orbit-position pointer-events-auto absolute rounded-full flex items-center justify-center
                 transition-[box-shadow,border-color] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B52B1D]
                 ${
                   activeFactor > 0.45
@@ -232,13 +236,15 @@ const OrbitalTrack = ({
               `}
             >
               {/* Pulsing outer halo on active middle node */}
-              {isActive && (
-                <Motion.span
-                  aria-hidden="true"
-                  className="absolute inset-[-7px] rounded-full bg-[#B52B1D]/25 pointer-events-none"
-                  animate={{ scale: [0.95, 1.18, 0.95], opacity: [0.35, 0.7, 0.35] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                />
+              {isActive && !reduced && (
+                <LazyMotion features={domAnimation}>
+                  <Motion.span
+                    aria-hidden="true"
+                    className="absolute inset-[-7px] rounded-full bg-[#B52B1D]/25 pointer-events-none"
+                    animate={{ scale: [0.95, 1.18, 0.95], opacity: [0.35, 0.7, 0.35] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                </LazyMotion>
               )}
               {/* Inner core dot */}
               <span

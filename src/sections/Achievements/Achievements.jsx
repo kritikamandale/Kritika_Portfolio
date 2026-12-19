@@ -94,14 +94,13 @@ const Achievements = () => {
       aria-label="Hackathons & Awards"
       ref={containerRef}
       data-card-count={prefersReduced ? undefined : CARDS.length}
-      data-card-snap={prefersReduced ? undefined : 'true'}
       className="w-full relative bg-bg-light dark:bg-bg-dark"
     >
       <div
         className={
           prefersReduced
-            ? "w-full static overflow-visible flex items-center py-0"
-            : "w-full sticky top-0 min-h-[100svh] pb-20 flex items-center overflow-hidden py-0"
+            ? "w-full relative overflow-visible flex items-center py-0"
+            : "w-full sticky motion-reduce:relative top-0 min-h-[100svh] pb-20 flex items-center overflow-hidden py-0"
         }
       >
 

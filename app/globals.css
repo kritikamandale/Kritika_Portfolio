@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Timeline coordinates are percentages of the track, not of each moving node. */
+.orbit-position {
+  left: calc(var(--orbit-x) * 1%);
+  top: calc(var(--orbit-y) * 1%);
+}
+.orbit-card { top: calc(var(--card-y) * 1%); }
+@supports (container-type: size) {
+  .orbit-card {
+    top: 0;
+    translate: 0 calc(var(--card-y) * 1cqh);
+  }
+  .orbit-position {
+    left: 0;
+    top: 0;
+    translate: calc(var(--orbit-x) * 1cqw) calc(var(--orbit-y) * 1cqh);
+  }
+}
+
 @layer base {
   :root {
     font-size: 16px;
@@ -18,6 +36,7 @@
   }
 
   html {
+    position: relative;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

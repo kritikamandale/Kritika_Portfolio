@@ -2,7 +2,7 @@
 'use client';
 // src/sections/Stack/Stack.jsx
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { LazyMotion, domAnimation, m as motion } from 'framer-motion';
 import SectionWrapper from '../../components/SectionWrapper/SectionWrapper';
 
 import {
@@ -205,18 +205,20 @@ const CategoryGroupCard = ({ group, gIdx }) => {
 
 const Stack = () => (
   <SectionWrapper id="stack" label="Technologies" title="My Stack" subtitle="Tools and technologies I work with across the full product lifecycle." alt className="!py-8 md:!py-10" headerClassName="!mb-4">
-    <div className="flex flex-col gap-4 lg:gap-5">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch">
-        {ROW1_GROUPS.map((group, idx) => (
-          <CategoryGroupCard key={group.label} group={group} gIdx={idx} />
-        ))}
+    <LazyMotion features={domAnimation}>
+      <div className="flex flex-col gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+          {ROW1_GROUPS.map((group, idx) => (
+            <CategoryGroupCard key={group.label} group={group} gIdx={idx} />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+          {ROW2_GROUPS.map((group, idx) => (
+            <CategoryGroupCard key={group.label} group={group} gIdx={idx + 3} />
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch">
-        {ROW2_GROUPS.map((group, idx) => (
-          <CategoryGroupCard key={group.label} group={group} gIdx={idx + 3} />
-        ))}
-      </div>
-    </div>
+    </LazyMotion>
   </SectionWrapper>
 );
 

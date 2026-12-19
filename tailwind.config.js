@@ -196,35 +196,6 @@ export default {
           '0%':   { transform: 'translateX(-50%)' },
           '100%': { transform: 'translateX(0)' },
         },
-        slideInLeft: {
-          '0%': { transform: 'translateX(-20vw)', opacity: '0' },
-          '100%': { transform: 'translateX(0)', opacity: '1' },
-        },
-        pulseSplit: {
-          '0%': { transform: 'scale(1)' },
-          '40%': { transform: 'scale(1.08)' },
-          '100%': { transform: 'scale(1)' },
-        },
-        dropIn: {
-          '0%': { transform: 'translateY(-120vh)' },
-          '100%': { transform: 'translateY(0)' },
-        },
-        riseIn: {
-          '0%': { transform: 'translateY(120vh)' },
-          '100%': { transform: 'translateY(0)' },
-        },
-        popIn: {
-          '0%': { transform: 'scale(0)', opacity: '0' },
-          '100%': { transform: 'scale(1)', opacity: '1' },
-        },
-        flyInBubble: {
-          '0%': { opacity: '0', transform: 'translate(var(--sx, 0vw), var(--sy, 0vh))' },
-          '100%': { opacity: '0.85', transform: 'translate(var(--tx, 0px), var(--ty, 0px))' },
-        },
-        flyOutBubble: {
-          '0%': { opacity: '0.85', transform: 'translate(var(--tx, 0px), var(--ty, 0px)) scale(1)' },
-          '100%': { opacity: '0', transform: 'translate(var(--tx, 0px), var(--ty, 0px)) scale(0)' },
-        },
         pandaBreathe: {
           '0%, 100%': { transform: 'scaleY(1) translateY(0)' },
           '50%':      { transform: 'scaleY(1.015) translateY(-1.5px)' },
@@ -240,13 +211,6 @@ export default {
         'fade-up':       'fadeUp 500ms cubic-bezier(0.22,1,0.36,1) both',
         'marquee-left':  'marqueeLeft 35s linear infinite',
         'marquee-right': 'marqueeRight 35s linear infinite',
-        'slide-in-left': 'slideInLeft 0.8s cubic-bezier(0.22, 1, 0.36, 1) both',
-        'pulse-split':   'pulseSplit 0.9s ease both',
-        'drop-in':       'dropIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) both',
-        'rise-in':       'riseIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) both',
-        'pop-in':        'popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) both',
-        'fly-in-bubble': 'flyInBubble 1200ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) both',
-        'fly-out-bubble':'flyOutBubble 600ms ease-out forwards',
         'panda-breathe': 'pandaBreathe 4s ease-in-out infinite',
         'panda-bounce':  'pandaBounce 420ms ease-out',
       },

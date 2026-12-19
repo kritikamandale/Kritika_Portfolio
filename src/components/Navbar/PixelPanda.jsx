@@ -19,8 +19,8 @@ const messages = {
   certificates: 'Class dismissed!',
   contact: 'Mail time!',
   sent: 'Message sent! ♡',
-  footer: 'Bye for now! ♡',
 };
+const sceneMessage = scene => messages[scene === 'footer' ? 'contact' : scene];
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 export default function PixelPanda({ active, visible, rail }) {
@@ -56,18 +56,20 @@ export default function PixelPanda({ active, visible, rail }) {
     let measureId = 0;
     let lastDrawing = '';
 
+    let messageHalf = 0;
     function place(scale = 1) {
       pet.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 / scale}, ${scale})`;
       const center = origin + x + W / 2;
       if (!message.hidden) {
-        const half = message.offsetWidth / 2 + 6;
-        message.style.marginLeft = `${clamp(center, half, innerWidth - half) - center}px`;
+        const offset = clamp(center, messageHalf, innerWidth - messageHalf) - center;
+        message.style.translate = offset + 'px';
       }
     }
 
     function say(text, duration = 2400) {
       message.textContent = text;
       message.hidden = false;
+      messageHalf = message.offsetWidth / 2 + 6;
       hideAt = performance.now() + duration;
       place();
     }
@@ -79,11 +81,10 @@ export default function PixelPanda({ active, visible, rail }) {
         scene = activity;
         tick = 0;
         pet.dataset.activity = scene;
-        pet.setAttribute('aria-label', 'Pixel panda: ' + messages[scene] + ' Click for a message or drag to play.');
+        pet.setAttribute('aria-label', 'Pixel panda: ' + sceneMessage(scene) + ' Click for a message or drag to play.');
         message.hidden = true;
         if (scene === 'sent') say(messages.sent, 3000);
-        if (scene === 'hero' && window.__preloaderDone) say(messages.hero);
-        if (scene === 'footer') say(messages.footer);
+        if (scene === 'hero') say(messages.hero, 3400);
       }
       if (sleeping && !message.hidden && message.textContent !== 'Z z z') message.hidden = true;
       if (sleeping && message.hidden) say('Z z z', Infinity);
@@ -227,12 +228,19 @@ export default function PixelPanda({ active, visible, rail }) {
       if (moved) {
         droppedUntil = performance.now() + 1500;
         say('Wheee! ♡', 1400);
-      } else say(messages[scene]);
+      } else say(sceneMessage(scene));
     }
 
     syncSection.current = () => measure(true);
     const timer = setInterval(step, 100);
     const observer = new ResizeObserver(scheduleMeasure);
+    const bubbleSize = new ResizeObserver(() => {
+      if (!message.hidden) {
+        messageHalf = message.offsetWidth / 2 + 6;
+        place();
+      }
+    });
+    bubbleSize.observe(message);
     observer.observe(document.body);
     observer.observe(anchor.current);
     window.addEventListener('resize', scheduleMeasure, options);
@@ -240,9 +248,6 @@ export default function PixelPanda({ active, visible, rail }) {
     for (const event of ['scroll', 'pointermove', 'keydown', 'pointerdown']) {
       window.addEventListener(event, wake, options);
     }
-    window.addEventListener('preloader-exit', () => {
-      if (section === 'hero') say(messages.hero, 3400);
-    }, options);
     window.addEventListener('portfolio-contact-sent', () => {
       wake();
       celebratingUntil = performance.now() + 4200;
@@ -252,12 +257,13 @@ export default function PixelPanda({ active, visible, rail }) {
     pet.addEventListener('pointermove', move, options);
     pet.addEventListener('lostpointercapture', release, options);
     pet.addEventListener('click', event => {
-      if (event.detail === 0) say(messages[scene]);
+      if (event.detail === 0) say(sceneMessage(scene));
     }, options);
 
     return () => {
       controller.abort();
       observer.disconnect();
+      bubbleSize.disconnect();
       cancelAnimationFrame(measureId);
       cancelAnimationFrame(jumpId);
       syncSection.current = null;

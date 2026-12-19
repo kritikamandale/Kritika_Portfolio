@@ -2,10 +2,7 @@
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
 
-// These sections use localStorage, GSAP ScrollTrigger, and other browser-only
-// APIs - they cannot run on the server. Keeping the dynamic() calls here in a
-// 'use client' component is the correct Next.js 15 pattern; ssr:false is not
-// allowed inside Server Components.
+// Split interactive code while keeping both sections in the server HTML.
 const Achievements = dynamic(
   () => import('../../sections/Achievements/Achievements')
 );
