@@ -26,6 +26,7 @@ const PROJECTS = [
     title: 'SKINEST',
     subtitle: 'DERMATOLOGIST-GRADE SKINCARE AI',
     image: '/kritika-mandale-project-skin-analysis.png',
+    imageAlt: 'Skinest landing page for AI-powered skin analysis and personalized skincare recommendations',
     imagePosition: 'left top',
     dimensions: [1897, 869],
     desc: 'AI-powered skin analysis platform personalized for Indian skin tones. Features live camera skin scanning, smart product recommendations, a dermatologist review queue, and privacy-first image processing.',
@@ -40,6 +41,7 @@ const PROJECTS = [
     title: 'OFFROAD SEGMENTATION',
     subtitle: 'AUTONOMOUS TERRAIN SEGMENTATION',
     image: '/kritika-mandale-project-offroad-segmentation.png',
+    imageAlt: 'Offroad terrain segmentation dashboard showing terrain masks, traversability maps and safety scores',
     dimensions: [1918, 858],
     desc: 'Hackathon-winning real-time offroad terrain segmentation system. Supports photo, video, and webcam inputs with automated traversability map generation and safety scoring for autonomous navigation.',
     tags: ['PyTorch', 'SMP', 'Albumentations', 'Gemini API', 'Python'],
@@ -53,6 +55,7 @@ const PROJECTS = [
     title: 'MILAP',
     subtitle: 'AI-POWERED SMART EVENT PLATFORM',
     image: '/kritika-mandale-project-milap.png',
+    imageAlt: 'Milap event-planning homepage for discovering vendors and organizing celebrations',
     dimensions: [1024, 465],
     desc: 'AI-powered smart event platform connecting hosts with 10,000+ verified vendors across India. Features an AI event planning assistant, automated vendor discovery filters, budget estimation tools, and guest RSVP management.',
     tags: ['Next.js 15', 'TypeScript', 'Groq AI', 'Framer Motion', 'Prisma', 'Tailwind CSS'],
@@ -70,7 +73,7 @@ const ProjectCard = ({ project }) => {
   // The screen spans 44.28% of the laptop, capped at 700px.
   const { props: screen } = getImageProps({
     src: image.replace(/\.png$/, '.webp'),
-    alt: title,
+    alt: project.imageAlt,
     width,
     height,
     sizes: '(min-width: 1024px) min(calc(21.25vw - 2.6rem), 256px), (min-width: 640px) min(calc(44.28vw - 2rem), 310px), calc(44.28vw - 1.8rem)',
@@ -108,7 +111,7 @@ const ProjectCard = ({ project }) => {
               <source srcSet={screen.srcSet} sizes={screen.sizes} type="image/webp" />
               <img
                 src={image}
-                alt={`Kritika Mandale project screenshot - ${title}`}
+                alt={screen.alt}
                 width={width}
                 height={height}
                 loading="lazy"

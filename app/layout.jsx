@@ -43,6 +43,11 @@ const firaCode = Fira_Code({
   preload: false, // monospace font - not on critical path
 })
 
+const socialImage = {
+  url: '/kritika-mandale-og-image.png?v=3',
+  alt: 'Kritika Mandale – Full Stack & AI Developer, featuring her professional portrait and portfolio website.',
+}
+
 export const metadata = {
   metadataBase: new URL('https://www.kritikamandale.dev'),
   title: 'Kritika Mandale | Full Stack & AI Developer',
@@ -71,7 +76,7 @@ export const metadata = {
     description: 'Kritika Mandale is an AI/ML and Full-Stack Developer from Nagpur, India, building intelligent applications, computer vision systems, and AI-powered products like Skinest and SnapVerdict.',
     url: 'https://www.kritikamandale.dev',
     siteName: 'Kritika Mandale Portfolio',
-    images: [{ url: '/kritika-mandale-og-image.webp?v=2', width: 1200, height: 630, alt: 'Kritika Mandale Portfolio' }],
+    images: [{ ...socialImage, width: 1200, height: 630, type: 'image/png' }],
     type: 'website',
   },
   robots: {
@@ -92,7 +97,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'Kritika Mandale | Full Stack & AI Developer',
     description: 'Kritika Mandale is an AI/ML and Full-Stack Developer from Nagpur, India, building intelligent applications, computer vision systems, and AI-powered products like Skinest and SnapVerdict.',
-    images: ['/kritika-mandale-og-image.webp?v=2'],
+    images: [socialImage],
   },
 }
 

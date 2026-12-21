@@ -8,6 +8,7 @@ const __dirname = path.dirname(__filename);
 // Target public/ directory, scanned recursively so nested folders like
 // public/certificates/ actually get .webp siblings generated too.
 const targetDir = path.join(__dirname, '../public');
+const ogWebpPath = path.join(targetDir, 'kritika-mandale-og-image.webp');
 
 function findImageFiles(dir) {
   const results = [];
@@ -48,6 +49,11 @@ async function optimiseImages() {
     const dir = path.dirname(inputPath);
     const filenameWithoutExt = path.basename(inputPath, path.extname(inputPath));
     const outputPath = path.join(dir, `${filenameWithoutExt}.webp`);
+
+    if (path.relative(ogWebpPath, outputPath) === '') {
+      console.log(`Skipping protected Open Graph image: ${path.relative(targetDir, outputPath)} (managed by npm run generate:og)`);
+      continue;
+    }
 
     try {
       const buffer = await sharp(inputPath)
